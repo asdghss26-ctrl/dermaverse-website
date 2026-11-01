@@ -16,7 +16,7 @@ import { clinic } from "@/data/clinic";
 import type { HeroSlide } from "@/data/heroSlides";
 import { cn } from "@/lib/utils";
 
-const AUTOPLAY_MS = 4500;
+const AUTOPLAY_MS = 3500;
 const SWIPE_RESUME_MS = 6000;
 const MOBILE_MEDIA = "(max-width: 767px)";
 const FINE_POINTER_MEDIA = "(hover: hover) and (pointer: fine)";
@@ -104,9 +104,11 @@ function HeroPlaceholder({ index }: { index: number }) {
 function HeroSlideImage({
   slide,
   index,
+  isActive,
 }: {
   slide: HeroSlide;
   index: number;
+  isActive: boolean;
 }) {
   const [failed, setFailed] = useState(false);
   const src = slide.image.src;
@@ -125,7 +127,10 @@ function HeroSlideImage({
       quality={85}
       preload={index === 0}
       loading={index === 0 ? "eager" : "lazy"}
-      className="object-cover"
+      className={cn(
+        "object-cover transition-transform duration-[3500ms] ease-out motion-reduce:transition-none",
+        isActive ? "scale-[1.04]" : "scale-100"
+      )}
       style={{ objectPosition: slide.image.objectPosition ?? "center" }}
       onError={() => setFailed(true)}
     />
@@ -478,11 +483,11 @@ export function HeroSlider({ slides }: { slides: HeroSlide[] }) {
               key={slide.id}
               aria-hidden={!isActive}
               className={cn(
-                "absolute inset-0 transition-opacity duration-[800ms] ease-out motion-reduce:transition-none",
+                "absolute inset-0 transition-opacity duration-[600ms] ease-out motion-reduce:transition-none",
                 isActive ? "opacity-100" : "opacity-0"
               )}
             >
-              <HeroSlideImage slide={slide} index={index} />
+              <HeroSlideImage slide={slide} index={index} isActive={isActive} />
             </div>
           );
         })}
@@ -502,7 +507,7 @@ export function HeroSlider({ slides }: { slides: HeroSlide[] }) {
                 aria-hidden={!isActive}
                 inert={!isActive}
                 className={cn(
-                  "absolute inset-0 flex items-end pb-[calc(env(safe-area-inset-bottom)+84px)] transition-opacity duration-[800ms] ease-out motion-reduce:transition-none md:items-center md:pb-16",
+                  "absolute inset-0 flex items-end pb-[calc(env(safe-area-inset-bottom)+84px)] transition-opacity duration-[600ms] ease-out motion-reduce:transition-none md:items-center md:pb-16",
                   isActive ? "opacity-100" : "pointer-events-none opacity-0"
                 )}
               >
