@@ -158,7 +158,7 @@ export default function AboutPage() {
               <div className="relative aspect-[4/3] w-full overflow-hidden bg-cream">
                 <Image
                   src="/images/clinic-reception.jpg"
-                  alt="Clinic reception area"
+                  alt="Welcoming reception and lounge at Dr. Jansi's Dermverse"
                   fill
                   sizes="(min-width: 768px) 50vw, 100vw"
                   className="object-cover transition-transform duration-500 ease-out group-hover:scale-105"
@@ -174,7 +174,7 @@ export default function AboutPage() {
               <div className="relative aspect-[4/3] w-full overflow-hidden bg-cream">
                 <Image
                   src="/images/clinic-consultation.jpg"
-                  alt="Private consultation room"
+                  alt="Private consultation room at Dr. Jansi's Dermverse"
                   fill
                   sizes="(min-width: 768px) 50vw, 100vw"
                   className="object-cover transition-transform duration-500 ease-out group-hover:scale-105"
@@ -183,6 +183,22 @@ export default function AboutPage() {
               <div className="p-4 text-center">
                 <p className="font-semibold text-sm text-brown">Private Consultation Suite</p>
                 <p className="text-xs text-sand-strong mt-0.5">Dedicated space for unhurried clinical discussion</p>
+              </div>
+            </div>
+
+            <div className="group overflow-hidden rounded-md border border-sand bg-cream md:col-span-2">
+              <div className="relative aspect-[16/7] w-full overflow-hidden bg-cream">
+                <Image
+                  src="/images/main-lobby.jpg"
+                  alt="Main lobby and entrance foyer of Dr. Jansi's Dermverse clinic"
+                  fill
+                  sizes="(min-width: 768px) 100vw, 100vw"
+                  className="object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+                />
+              </div>
+              <div className="p-4 text-center">
+                <p className="font-semibold text-sm text-brown">Main Lobby &amp; Entrance Foyer</p>
+                <p className="text-xs text-sand-strong mt-0.5">A calm, welcoming space from the moment you arrive</p>
               </div>
             </div>
           </div>

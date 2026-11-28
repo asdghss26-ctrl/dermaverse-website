@@ -2,26 +2,14 @@ import type { Metadata } from "next";
 import { clinic } from "@/data/clinic";
 import { getServicesByCategory } from "@/data/services";
 import { Section } from "@/components/ui/Section";
-import { ServiceCard } from "@/components/ui/ServiceCard";
+import { TreatmentList } from "@/components/ui/TreatmentList";
 import { Button } from "@/components/ui/Button";
-import { ArrowLeft, MessageCircle, Phone } from "lucide-react";
+import { ArrowLeft, Phone } from "lucide-react";
 import Link from "next/link";
-import { ScrollReveal } from "@/components/ui/ScrollReveal";
 
 export const metadata: Metadata = {
   title: "Hair & Scalp Treatments",
   description: `Explore hair and scalp treatments at ${clinic.fullName} in Adyar, Chennai.`,
-};
-
-const serviceImages: Record<string, string> = {
-  "hair-and-scalp-analysis": "/images/clinic-consultation.jpg",
-  "hair-loss-evaluation-and-management": "/images/treatment-room.jpg",
-  "hair-regrowth-treatments": "/images/treatment-room.jpg",
-  "hair-loss-and-alopecia-areata": "/images/treatment-room.jpg",
-  "prp-growth-factor-concentrate-gfc-for-hair": "/images/treatment-room.jpg",
-  "hair-mesotherapy": "/images/treatment-room.jpg",
-  "dermaroller-for-hair": "/images/treatment-room.jpg",
-  "thermolysis": "/images/treatment-room.jpg",
 };
 
 export default function HairServicesPage() {
@@ -47,19 +35,7 @@ export default function HairServicesPage() {
       </Section>
 
       <Section background="cream" className="pt-0 pb-10 md:pb-12">
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {services.map((service, index) => (
-            <ScrollReveal key={service.slug} delay={(index % 3) * 0.045}>
-              <ServiceCard
-                title={service.title}
-                description={service.shortDescription}
-                icon={service.icon}
-                imageUrl={serviceImages[service.slug] ?? service.imageUrl}
-                href={`/services/${service.slug}`}
-              />
-            </ScrollReveal>
-          ))}
-        </div>
+        <TreatmentList category="hair" services={services} />
       </Section>
 
       <Section background="olive" ariaLabel="Book a consultation">

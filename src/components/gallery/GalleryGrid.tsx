@@ -126,9 +126,15 @@ export function GalleryGrid({ items }: { items: GalleryItem[] }) {
               <ChevronLeft className="h-5 w-5" aria-hidden="true" />
             </button>
             <figure className="relative flex h-full w-full max-w-6xl flex-col items-center justify-center gap-4">
-              <div className="relative min-h-0 w-full flex-1">
+              <div className="relative min-h-0 w-full flex-1 flex items-center justify-center">
                 {activeItem.imageUrl ? (
-                  <Image src={activeItem.imageUrl} alt={activeItem.alt} fill sizes="95vw" className="object-contain" priority />
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={activeItem.imageUrl}
+                    alt={activeItem.alt}
+                    className="max-h-full max-w-full object-contain"
+                    style={{ maxHeight: "80vh" }}
+                  />
                 ) : (
                   <ImagePlaceholder caption={activeItem.caption} aspectRatio="landscape" />
                 )}

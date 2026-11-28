@@ -36,7 +36,7 @@ const slides: TreatmentSlide[] = [
     number: "03",
     title: "Hair Restoration",
     description: "Targeted solutions to support healthier-looking hair.",
-    image: "/images/treatment-room.jpg",
+    image: "/images/hero/microneedling-hairline.webp",
     link: "/services/hair-fall-scalp-care",
     alt: "Hair restoration treatment",
   },

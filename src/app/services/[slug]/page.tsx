@@ -4,9 +4,9 @@ import { services, getServiceBySlug, type ServiceCategory } from "@/data/service
 import { clinic } from "@/data/clinic";
 import { Section } from "@/components/ui/Section";
 import { Button } from "@/components/ui/Button";
-import { ServiceCard } from "@/components/ui/ServiceCard";
+import { TreatmentCard } from "@/components/ui/TreatmentCard";
 import { Badge } from "@/components/ui/Badge";
-import { MessageCircle, ArrowLeft } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 
@@ -168,14 +168,13 @@ export default async function ServiceDetailPage({
             <h2 className="display-md text-brown mb-6">
               Related Services
             </h2>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2 min-[1100px]:grid-cols-3">
               {related.map((s) => (
-                <ServiceCard
+                <TreatmentCard
                   key={s.slug}
                   title={s.title}
                   description={s.shortDescription}
-                  icon={s.icon}
-                  imageUrl={s.imageUrl}
+                  image={s.image}
                   href={`/services/${s.slug}`}
                 />
               ))}

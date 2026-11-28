@@ -32,35 +32,9 @@ import { FAQAccordion } from "@/components/ui/FAQAccordion";
 import { ScrollReveal } from "@/components/ui/ScrollReveal";
 import { TreatmentImageSlider } from "@/components/home/TreatmentImageSlider";
 import { CalendarDays, ArrowRight } from "lucide-react";
-import {
-  Star,
-  MapPin,
-  Baby,
-  Clock,
-  Droplets,
-  Leaf,
-  Microscope,
-  ScanFace,
-  Scissors,
-  Sun,
-  Zap,
-  type LucideIcon,
-} from "lucide-react";
-
-
-
-
-const serviceIconMap: Record<string, LucideIcon> = {
-  Baby,
-  Clock,
-  Droplets,
-  Leaf,
-  Microscope,
-  ScanFace,
-  Scissors,
-  Sun,
-  Zap,
-};
+import { Star, MapPin } from "lucide-react";
+import { TreatmentCard } from "@/components/ui/TreatmentCard";
+import { TreatmentCarousel } from "@/components/ui/TreatmentCarousel";
 
 const googleUrl = clinic.google.url;
 
@@ -132,7 +106,7 @@ export default function HomePage() {
         id="services"
         background="cream"
         ariaLabel="Our treatments"
-        className="scroll-mt-[var(--header-h)] pt-[clamp(56px,8vh,96px)]"
+        className="scroll-mt-[var(--header-h)] pt-10 md:pt-[clamp(56px,8vh,96px)]"
       >
         <div className="mb-8 md:mb-12">
           <p className="eyebrow mb-4 text-sand-strong">What we do</p>
@@ -145,32 +119,24 @@ export default function HomePage() {
 
         <TreatmentImageSlider />
 
-        <div className="mt-8 flex justify-center">
-          <Button href="/services" variant="ghost" size="md" className="min-h-[44px] px-0">
-            View all treatments
-          </Button>
-        </div>
+        <div className="mt-12">
+          <TreatmentCarousel count={services.slice(0, 6).length}>
+            {services.slice(0, 6).map((service) => (
+              <TreatmentCard
+                key={service.slug}
+                title={service.title}
+                description={service.shortDescription}
+                href={`/services/${service.slug}`}
+                image={service.image}
+              />
+            ))}
+          </TreatmentCarousel>
 
-        <div className="hidden gap-x-6 gap-y-6 md:grid md:grid-cols-3 items-stretch mt-12">
-          {services.slice(0, 6).map((service) => {
-            const Icon = serviceIconMap[service.icon];
-            return (
-              <article key={service.slug} className="group relative h-full">
-                <Link href={`/services/${service.slug}`} className="flex h-full flex-col border border-sand p-7 transition-colors hover:border-sand-strong">
-                  {Icon ? <Icon className="h-8 w-8 text-brown" strokeWidth={1.5} aria-hidden="true" /> : null}
-                  <h3 className="mt-4 font-heading text-xl uppercase leading-tight tracking-wide text-brown min-h-[2.4em]">
-                    {service.title}
-                  </h3>
-                  <p className="mt-2 text-[16px] md:text-[17px] leading-[1.55] text-brown">
-                    {service.shortDescription}
-                  </p>
-                  <span className="mt-auto pt-4 text-sm font-medium text-sand-strong underline underline-offset-4 transition-colors group-hover:text-brown min-h-[44px] inline-flex items-center">
-                    Learn more
-                  </span>
-                </Link>
-              </article>
-            );
-          })}
+          <div className="mt-8 flex justify-center">
+            <Button href="/services" variant="ghost" size="md" className="min-h-[44px] px-0">
+              View all treatments
+            </Button>
+          </div>
         </div>
       </Section>
 
@@ -252,7 +218,7 @@ export default function HomePage() {
               <div className="relative aspect-[4/3] w-full">
                 <Image
                   src="/images/clinic-consultation.jpg"
-                  alt="Clinic consultation"
+                  alt="Private consultation room at Dr. Jansi's Dermverse clinic, Adyar"
                   fill
                   sizes="(min-width: 1024px) 50vw, 100vw"
                   className="object-cover"

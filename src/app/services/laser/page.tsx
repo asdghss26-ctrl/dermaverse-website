@@ -2,24 +2,14 @@ import type { Metadata } from "next";
 import { clinic } from "@/data/clinic";
 import { getServicesByCategory } from "@/data/services";
 import { Section } from "@/components/ui/Section";
-import { ServiceCard } from "@/components/ui/ServiceCard";
+import { TreatmentList } from "@/components/ui/TreatmentList";
 import { Button } from "@/components/ui/Button";
-import { ArrowLeft, MessageCircle, Phone } from "lucide-react";
+import { ArrowLeft, Phone } from "lucide-react";
 import Link from "next/link";
-import { ScrollReveal } from "@/components/ui/ScrollReveal";
 
 export const metadata: Metadata = {
   title: "Laser Treatments",
   description: `Explore laser treatments at ${clinic.fullName} in Adyar, Chennai.`,
-};
-
-const serviceImages: Record<string, string> = {
-  "laser-hair-reduction": "/images/laser-suite.jpg",
-  "laser-toning": "/images/laser-suite.jpg",
-  "fractional-co2-laser": "/images/laser-suite.jpg",
-  "q-switched-laser-treatments": "/images/laser-suite.jpg",
-  "tattoo-removal": "/images/laser-suite.jpg",
-  "laser-treatments-for-selected-skin-lesions": "/images/laser-suite.jpg",
 };
 
 export default function LaserServicesPage() {
@@ -45,19 +35,7 @@ export default function LaserServicesPage() {
       </Section>
 
       <Section background="cream" className="pt-0 pb-10 md:pb-12">
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {services.map((service, index) => (
-            <ScrollReveal key={service.slug} delay={(index % 3) * 0.045}>
-              <ServiceCard
-                title={service.title}
-                description={service.shortDescription}
-                icon={service.icon}
-                imageUrl={serviceImages[service.slug] ?? service.imageUrl}
-                href={`/services/${service.slug}`}
-              />
-            </ScrollReveal>
-          ))}
-        </div>
+        <TreatmentList category="laser" services={services} />
       </Section>
 
       <Section background="olive" ariaLabel="Book a consultation">

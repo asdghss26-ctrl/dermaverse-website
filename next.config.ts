@@ -7,11 +7,24 @@ const nextConfig: NextConfig = {
   },
   cacheComponents: true,
   partialPrefetching: true,
+  experimental: {
+    agentUpgrade: "security",
+  },
   turbopack: {
     root: process.cwd(),
     rules: {
       "*.css": {
-        loaders: ["@tailwindcss/turbopack"],
+        condition: {
+          all: [{ not: { path: /\.module\.css$/ } }],
+        },
+        loaders: [
+          {
+            loader: "@tailwindcss/turbopack",
+            options: {
+              base: process.cwd(),
+            },
+          },
+        ],
         as: "*.css",
       },
     },
