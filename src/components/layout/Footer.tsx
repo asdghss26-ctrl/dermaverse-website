@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { mainNav } from "@/data/navigation";
 import { clinic } from "@/data/clinic";
-import { Phone, MessageCircle, MapPin } from "lucide-react";
+import { Phone, MessageCircle } from "lucide-react";
+import { MapPinIcon } from "@/components/icons/LocationIcons";
 import { ScrollReveal } from "@/components/ui/ScrollReveal";
 
 // Kept static so the footer can be prerendered; update annually.
@@ -61,11 +62,7 @@ export function Footer() {
 
             <div className="mt-6 space-y-1 border-t border-taupe/20 pt-4 text-sm text-taupe/85">
               <div className="flex min-h-11 items-start gap-3 py-1">
-                <MapPin
-                  className="mt-1 h-4 w-4 shrink-0 text-sand"
-                  strokeWidth={1.5}
-                  aria-hidden="true"
-                />
+                <MapPinIcon size={20} className="mt-0.5 shrink-0 text-sand" />
                 <p className="leading-relaxed">{clinic.address.full}</p>
               </div>
               <a
@@ -178,11 +175,7 @@ export function Footer() {
                 <h3 className="eyebrow mb-5 text-taupe">Visit</h3>
                 <div className="space-y-4 text-sm text-taupe/80">
                   <div className="flex items-start gap-3">
-                    <MapPin
-                      className="mt-0.5 h-4 w-4 shrink-0 text-sand"
-                      strokeWidth={1.5}
-                      aria-hidden="true"
-                    />
+                    <MapPinIcon size={20} className="mt-0.5 shrink-0 text-sand" />
                     <div>
                       <p>{clinic.address.full}</p>
                       <p className="mt-1 text-taupe/70">{clinic.address.parking}</p>

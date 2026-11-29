@@ -3,7 +3,8 @@
 import { cn } from "@/lib/utils";
 import { mainNav } from "@/data/navigation";
 import { clinic } from "@/data/clinic";
-import { Phone, MessageCircle, MapPin } from "lucide-react";
+import { Phone, MessageCircle } from "lucide-react";
+import { MapPinIcon } from "@/components/icons/LocationIcons";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useSyncExternalStore, type RefObject } from "react";
@@ -297,7 +298,7 @@ export function CurvedMobileMenu({ isOpen, onClose, triggerRef }: CurvedMobileMe
                   )}
                   {clinic.address?.full && (
                     <div className="flex min-h-[44px] items-start gap-3">
-                      <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-sand" strokeWidth={1.5} aria-hidden="true" />
+                      <MapPinIcon size={20} className="mt-0.5 shrink-0 text-sand" />
                       <p className="text-sm leading-relaxed">{clinic.address.full}</p>
                     </div>
                   )}

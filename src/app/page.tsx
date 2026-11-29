@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { clinic, directionsUrl } from "@/data/clinic";
+import { clinic } from "@/data/clinic";
 import { services } from "@/data/services";
 import { PhysicianJsonLd, LocalBusinessJsonLd } from "@/components/seo/JsonLd";
 
@@ -31,8 +31,9 @@ import { ProcessArch } from "@/components/home/ProcessArch";
 import { FAQAccordion } from "@/components/ui/FAQAccordion";
 import { ScrollReveal } from "@/components/ui/ScrollReveal";
 import { TreatmentImageSlider } from "@/components/home/TreatmentImageSlider";
+import { VisitSection } from "@/components/home/VisitSection";
 import { CalendarDays, ArrowRight } from "lucide-react";
-import { Star, MapPin } from "lucide-react";
+import { Star } from "lucide-react";
 import { TreatmentCard } from "@/components/ui/TreatmentCard";
 import { TreatmentCarousel } from "@/components/ui/TreatmentCarousel";
 
@@ -326,50 +327,7 @@ export default function HomePage() {
         </div>
       </Section>
 
-      <Section id="visit" background="cream" ariaLabel="Visit our clinic">
-        <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-16">
-          <div className="lg:col-span-5">
-            <p className="eyebrow mb-4 text-sand-strong">Visit</p>
-            <h2 className="display-lg text-brown max-w-[14ch]">
-              Find us in
-              <br />
-              <em className="font-normal italic">Adyar.</em>
-            </h2>
-
-            <p className="mt-5 text-base text-brown">{clinic.hours}</p>
-          </div>
-
-          <div className="lg:col-span-7">
-            <div className="border border-sand bg-cream p-6 md:p-8">
-              <div className="flex items-start gap-3">
-                <MapPin
-                  className="mt-1 h-5 w-5 shrink-0 text-sand"
-                  strokeWidth={1.5}
-                  aria-hidden="true"
-                />
-                <div>
-                  <p className="eyebrow text-sand-strong">Clinic address</p>
-                  <p className="mt-2 text-lg leading-relaxed text-brown">
-                    {clinic.address.full}
-                  </p>
-                  <p className="mt-3 text-sm text-brown">
-                    {clinic.address.parking}
-                  </p>
-                </div>
-              </div>
-              <a
-                href={directionsUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="mt-4 inline-flex min-h-[44px] items-center gap-2 text-sm font-medium text-sand-strong underline underline-offset-4 transition-colors duration-200 hover:text-brown self-start px-0"
-              >
-                <MapPin className="h-4 w-4" aria-hidden="true" />
-                Get directions
-              </a>
-            </div>
-          </div>
-        </div>
-      </Section>
+      <VisitSection />
     </>
   );
 }

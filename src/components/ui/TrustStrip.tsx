@@ -1,5 +1,6 @@
 import { cn } from "@/lib/utils";
-import { Car, Clock, MapPin, Phone } from "lucide-react";
+import { Car, Clock, Phone } from "lucide-react";
+import { MapPinIcon } from "@/components/icons/LocationIcons";
 
 export interface TrustItem {
   icon: "pin" | "clock" | "car" | "phone";
@@ -16,7 +17,7 @@ interface TrustStripProps {
 }
 
 const iconMap = {
-  pin: MapPin,
+  pin: MapPinIcon,
   clock: Clock,
   car: Car,
   phone: Phone,
@@ -45,8 +46,9 @@ export function TrustStrip({ items, className }: TrustStripProps) {
               className="flex min-h-12 items-center gap-3"
             >
               <Icon
-                className="h-5 w-5 shrink-0 text-sand-strong"
+                size={20}
                 strokeWidth={1.5}
+                className="shrink-0 text-sand-strong"
                 aria-hidden="true"
               />
               <span
@@ -75,8 +77,9 @@ export function TrustStrip({ items, className }: TrustStripProps) {
           const content = (
             <div className="flex items-center gap-3">
               <Icon
-                className="h-4 w-4 text-sand shrink-0"
+                size={item.icon === "pin" ? 20 : 16}
                 strokeWidth={1.5}
+                className="text-sand shrink-0"
                 aria-hidden="true"
               />
               <div className="flex flex-col">

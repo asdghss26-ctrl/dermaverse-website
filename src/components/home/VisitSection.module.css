@@ -1,0 +1,131 @@
+.card {
+  width: 100%;
+  min-width: 0;
+  padding: 24px;
+  border: 1px solid var(--color-sand);
+  background: var(--color-cream);
+  box-sizing: border-box;
+}
+
+.addressRow {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  align-items: start;
+  column-gap: 16px;
+  width: 100%;
+  min-width: 0;
+}
+
+.iconBadge {
+  display: flex;
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(184, 150, 62, 0.55);
+  border-radius: 999px;
+  background: rgba(184, 150, 62, 0.12);
+  color: #b8963e;
+  box-sizing: border-box;
+}
+
+.pinIcon {
+  display: block;
+  width: 22px;
+  height: 22px;
+  flex: 0 0 22px;
+}
+
+.content {
+  min-width: 0;
+}
+
+.label {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  margin: 0;
+}
+
+.directions {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 44px;
+  margin-top: 16px;
+  padding: 12px 22px;
+  border: 1px solid var(--color-deep-green);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--color-deep-green);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  line-height: 1.2;
+  text-decoration: none;
+  text-transform: uppercase;
+  transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+
+.directions:hover {
+  transform: translateY(-2px);
+  background: var(--color-deep-green);
+  color: var(--color-cream);
+}
+
+.directions:focus-visible {
+  outline: 2px solid var(--color-deep-green);
+  outline-offset: 3px;
+}
+
+.directionsIcon {
+  display: block;
+  width: 18px;
+  height: 18px;
+  flex: 0 0 18px;
+}
+
+@media (min-width: 768px) {
+  .card {
+    padding: 32px;
+  }
+}
+
+@media (max-width: 639px) {
+  .addressRow {
+    grid-template-columns: 40px minmax(0, 1fr);
+  }
+
+  .iconBadge {
+    width: 40px;
+    height: 40px;
+    flex-basis: 40px;
+  }
+
+  .pinIcon {
+    width: 20px;
+    height: 20px;
+    flex-basis: 20px;
+  }
+
+  .label {
+    min-height: 40px;
+  }
+
+  .directions {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .directions {
+    transition: none;
+  }
+
+  .directions:hover {
+    transform: none;
+  }
+}

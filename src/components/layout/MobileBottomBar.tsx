@@ -2,7 +2,8 @@
 
 import { clinic } from "@/data/clinic";
 import { usePathname } from "next/navigation";
-import { CalendarDays, Home, List, MapPin, Phone } from "lucide-react";
+import { CalendarDays, Home, List, Phone } from "lucide-react";
+import { MapPinIcon } from "@/components/icons/LocationIcons";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 
@@ -187,11 +188,11 @@ export function MobileBottomBar() {
                 aria-current={isContact ? "page" : undefined}
                 className="flex h-[68px] flex-col items-center justify-center gap-1"
               >
-                <MapPin
-                  className="h-6 w-6"
-                  strokeWidth={1.5}
-                  aria-hidden="true"
-                  style={{ color: isContact ? "var(--color-brown)" : "var(--color-sand-strong)" }}
+                <MapPinIcon
+                  size={24}
+                  style={{
+                    color: isContact ? "var(--color-brown)" : "var(--color-sand-strong)",
+                  }}
                 />
                 <span
                   className="text-[12px] font-sans leading-none"
@@ -218,11 +219,11 @@ export function MobileBottomBar() {
               aria-current={isContact ? "page" : undefined}
               className="flex h-[68px] flex-col items-center justify-center gap-1"
             >
-              <MapPin
-                className="h-6 w-6"
-                strokeWidth={1.5}
-                aria-hidden="true"
-                style={{ color: isContact ? "var(--color-brown)" : "var(--color-sand-strong)" }}
+              <MapPinIcon
+                size={24}
+                style={{
+                  color: isContact ? "var(--color-brown)" : "var(--color-sand-strong)",
+                }}
               />
               <span
                 className="text-[12px] font-sans leading-none"

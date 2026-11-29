@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { clinic, directionsUrl } from "@/data/clinic";
 import { Section } from "@/components/ui/Section";
-import { Phone, MessageCircle, MapPin, Car, Clock } from "lucide-react";
+import { Phone, MessageCircle, Car, Clock } from "lucide-react";
+import { MapPinIcon } from "@/components/icons/LocationIcons";
 import Link from "next/link";
 import { LocalBusinessJsonLd } from "@/components/seo/JsonLd";
 
@@ -45,7 +46,7 @@ export default function ContactPage() {
               </h2>
               <div className="space-y-3 text-sm text-brown">
                 <div className="flex items-start gap-3">
-                  <MapPin className="h-5 w-5 text-sand mt-0.5 shrink-0" />
+                  <MapPinIcon size={20} className="text-sand mt-0.5 shrink-0" />
                   <p>{clinic.address.full}</p>
                 </div>
                 <div className="flex items-start gap-3">
@@ -139,7 +140,7 @@ export default function ContactPage() {
                 rel="noopener noreferrer"
                 className="mt-4 inline-flex min-h-11 items-center gap-2 text-sm font-medium text-sand-strong underline underline-offset-4 transition-colors duration-200 hover:text-brown"
               >
-                <MapPin className="h-4 w-4" aria-hidden="true" />
+                <MapPinIcon size={18} className="shrink-0" />
                 Get directions
               </a>
             </div>
