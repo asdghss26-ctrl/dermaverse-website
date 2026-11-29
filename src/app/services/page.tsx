@@ -1,13 +1,11 @@
 import type { Metadata } from "next";
 import { clinic } from "@/data/clinic";
-import { services } from "@/data/services";
 import { Section } from "@/components/ui/Section";
 import { Button } from "@/components/ui/Button";
-import {
-  ServicesExplorer,
-  type CategoryBanner,
-} from "@/components/services/ServicesExplorer";
+import { CategoryCard } from "@/components/services/CategoryCard";
+import { getCategoryList } from "@/lib/serviceCategories";
 import { Phone } from "lucide-react";
+import styles from "@/components/services/services.module.css";
 
 export const metadata: Metadata = {
   title: "Services",
@@ -22,41 +20,9 @@ export const metadata: Metadata = {
   },
 };
 
-const categoryBanners: CategoryBanner[] = [
-  {
-    id: "skin",
-    label: "SKIN",
-    description:
-      "Acne, pigmentation, anti-ageing, paediatric care and dermatosurgery — tailored with clinical precision.",
-    image: "/images/hero/skin.webp",
-  },
-  {
-    id: "hair",
-    label: "HAIR",
-    description:
-      "Targeted care for hair loss, thinning and scalp conditions with personalised treatment plans.",
-    image: "/images/hero/microneedling-hairline.webp",
-  },
-  {
-    id: "laser",
-    label: "LASER",
-    description:
-      "Energy-based laser therapies for pigmentation, hair reduction, rejuvenation and skin concerns.",
-    image: "/images/hero/carbon-laser-facial.webp",
-  },
-];
-
-const explorerServices = services.map(
-  ({ slug, category, title, shortDescription, image }) => ({
-    slug,
-    category,
-    title,
-    shortDescription,
-    image,
-  })
-);
-
 export default function ServicesPage() {
+  const categories = getCategoryList();
+
   return (
     <>
       <Section background="cream" className="pt-6 pb-8 md:pt-12 md:pb-8">
@@ -74,31 +40,44 @@ export default function ServicesPage() {
         </div>
       </Section>
 
-      <ServicesExplorer services={explorerServices} categories={categoryBanners} />
-
-      <Section background="olive" ariaLabel="Book a consultation">
-        <div className="text-center max-w-lg mx-auto pb-[calc(56px+env(safe-area-inset-bottom))] md:pb-0">
-          <p className="eyebrow mb-3 text-taupe">Your skin journey starts here</p>
-          <h2 className="display-md text-taupe mb-3">Ready to Book?</h2>
-          <p className="text-taupe/80 mb-6 leading-relaxed">
-            Schedule a consultation with {clinic.doctor.shortName} to discuss your
-            concerns and explore a personalised treatment plan.
-          </p>
-          <div className="flex flex-col sm:flex-row gap-3 justify-center">
-            <Button href="/appointment" variant="primary-on-dark" size="lg">
-              Book Consultation
-            </Button>
-            <Button
-              href={clinic.phone.href}
-              variant="secondary-on-dark"
-              size="lg"
-            >
-              <Phone className="h-5 w-5" />
-              Call Clinic
-            </Button>
+      <div className={styles.page}>
+        <Section background="cream" className="pt-0 pb-10 md:pb-14">
+          <div className={styles.categoryGrid}>
+            {categories.map((category, index) => (
+              <CategoryCard
+                key={category.slug}
+                category={category}
+                count={category.count}
+                priority={index === 0}
+              />
+            ))}
           </div>
-        </div>
-      </Section>
+        </Section>
+
+        <Section background="olive" ariaLabel="Book a consultation">
+          <div className="text-center max-w-lg mx-auto pb-[calc(56px+env(safe-area-inset-bottom))] md:pb-0">
+            <p className="eyebrow mb-3 text-taupe">Your skin journey starts here</p>
+            <h2 className="display-md text-taupe mb-3">Ready to Book?</h2>
+            <p className="text-taupe/80 mb-6 leading-relaxed">
+              Schedule a consultation with {clinic.doctor.shortName} to discuss your
+              concerns and explore a personalised treatment plan.
+            </p>
+            <div className="flex flex-col sm:flex-row gap-3 justify-center">
+              <Button href="/appointment" variant="primary-on-dark" size="lg">
+                Book Consultation
+              </Button>
+              <Button
+                href={clinic.phone.href}
+                variant="secondary-on-dark"
+                size="lg"
+              >
+                <Phone className="h-5 w-5" />
+                Call Clinic
+              </Button>
+            </div>
+          </div>
+        </Section>
+      </div>
     </>
   );
 }

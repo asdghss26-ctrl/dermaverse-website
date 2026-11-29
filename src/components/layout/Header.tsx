@@ -16,6 +16,11 @@ export function Header() {
   const pathname = usePathname();
   const menuButtonRef = useRef<HTMLButtonElement>(null);
 
+  const isLinkActive = (href: string) =>
+    href === "/services"
+      ? pathname.startsWith("/services")
+      : pathname === href;
+
   const closeMobileMenu = useCallback(() => setMobileOpen(false), []);
 
   useEffect(() => {
@@ -108,7 +113,7 @@ export function Header() {
                   className={cn(
                     "relative font-heading text-base uppercase tracking-[0.01em] transition-colors duration-200",
                     "after:absolute after:-bottom-1.5 after:left-0 after:h-px after:w-full after:origin-left after:scale-x-0 after:bg-sand-strong after:transition-transform after:duration-300 hover:after:scale-x-100 focus-visible:after:scale-x-100 motion-reduce:after:transition-none",
-                    pathname === link.href
+                    isLinkActive(link.href)
                       ? "text-sand-strong after:scale-x-100"
                       : "text-brown hover:text-sand-strong"
                   )}

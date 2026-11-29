@@ -31,6 +31,10 @@ interface CurvedMobileMenuProps {
 
 export function CurvedMobileMenu({ isOpen, onClose, triggerRef }: CurvedMobileMenuProps) {
   const pathname = usePathname();
+  const isLinkActive = (href: string) =>
+    href === "/services"
+      ? pathname.startsWith("/services")
+      : pathname === href;
   const panelRef = useRef<HTMLDivElement>(null);
   const shouldReduceMotion = useSyncExternalStore(
     subscribeReducedMotion,
@@ -205,7 +209,7 @@ export function CurvedMobileMenu({ isOpen, onClose, triggerRef }: CurvedMobileMe
                 aria-label="Mobile navigation"
               >
                 {navItems.map((link, i) => {
-                  const isActive = pathname === link.href;
+                  const isActive = isLinkActive(link.href);
                   return (
                     <motion.div
                       key={link.href}
