@@ -1,20 +1,46 @@
 "use client";
 
+import { useEffect, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
+import Lenis from "lenis";
 import { Header } from "./Header";
 import { Footer } from "./Footer";
 import { MobileBottomBar } from "./MobileBottomBar";
-import type { ReactNode } from "react";
 import { MotionConfig } from "framer-motion";
 
 /**
- * Wraps the public website chrome (header, footer, mobile bar).
+ * Wraps the public website chrome (header, footer, mobile bar) and
+ * enables Lenis smooth scrolling on public routes only.
  * Renders nothing when the current route starts with /admin,
  * so the admin dashboard gets a clean, isolated viewport.
  */
 export function PublicShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const isAdmin = pathname.startsWith("/admin");
+
+  useEffect(() => {
+    if (isAdmin || typeof window === "undefined") return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    const lenis = new Lenis({
+      duration: 1.15,
+      smoothWheel: true,
+      syncTouch: false,
+    });
+
+    let rafId = 0;
+    const raf = (time: number) => {
+      lenis.raf(time);
+      rafId = requestAnimationFrame(raf);
+    };
+
+    rafId = requestAnimationFrame(raf);
+
+    return () => {
+      cancelAnimationFrame(rafId);
+      lenis.destroy();
+    };
+  }, [isAdmin]);
 
   if (isAdmin) {
     return <>{children}</>;

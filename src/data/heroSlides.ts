@@ -1,5 +1,3 @@
-import { clinic } from "@/data/clinic";
-
 export interface HeroSlide {
   id: string;
   headlineItalic: string;

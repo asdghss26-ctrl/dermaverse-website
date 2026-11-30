@@ -4,6 +4,7 @@ import { useState, useEffect, useMemo, useCallback, useRef } from "react";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
 import { Appointment } from "@/data/appointments";
+import { services } from "@/data/services";
 import { auth, isFirebaseConfigured } from "@/lib/firebase";
 import {
   signInWithEmailAndPassword,
@@ -48,6 +49,8 @@ import {
   Volume2,
   VolumeX,
   Bell,
+  MessageCircle,
+  Copy,
 } from "lucide-react";
 
 /* ------------------------------------------------------------------ */
@@ -92,21 +95,61 @@ function countByStatus(appointments: Appointment[]) {
 }
 
 const COMMON_CONCERNS = [
-  "Acne Treatment",
-  "Pigmentation & Chemical Peels",
-  "Cosmetic & Aesthetic Dermatology",
-  "Paediatric Skin Care",
-  "Dermatosurgery",
-  "Anti-Ageing & Fine Lines",
-  "Hair Fall & Scalp Care",
-  "Non-Surgical Hair Loss Care",
-  "Laser Treatments",
-  "Mole Removal Consultation",
-  "Skin Allergy Assessment",
-  "Eczema Follow-up",
-  "Psoriasis Management",
+  ...services.map((s) => s.title),
   "General Consultation",
 ];
+
+function formatAppointmentDate(createdAt?: Appointment["createdAt"]): string {
+  let date = new Date();
+  if (createdAt?.toMillis) {
+    date = new Date(createdAt.toMillis());
+  } else if (createdAt?.seconds) {
+    date = new Date(createdAt.seconds * 1000);
+  }
+  return date.toLocaleDateString("en-IN", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+  });
+}
+
+function formatAppointmentTime(slot: Appointment["timeSlot"]): string {
+  if (slot === "Morning") return "Slot 1 (10:00 AM – 1:00 PM)";
+  if (slot === "Evening") return "Slot 2 (2:00 PM – 5:00 PM)";
+  if (slot === "Night") return "Slot 3 (5:00 PM – 8:00 PM)";
+  return String(slot);
+}
+
+function buildConfirmationMessage(appointment: Appointment): string {
+  const dateStr = formatAppointmentDate(appointment.createdAt);
+  const timeStr = formatAppointmentTime(appointment.timeSlot);
+  return `Hello ${appointment.patientName},
+
+Greetings from Dermaverse! 🌿
+
+We are pleased to inform you that your appointment with Dr. Jansi has been confirmed.
+
+**Appointment Details**
+
+• Patient Name: ${appointment.patientName}
+• Reason for Consultation: ${appointment.concern}
+• Appointment Date: ${dateStr}
+• Appointment Time: ${timeStr}
+• Appointment Status: Confirmed ✅
+
+Kindly arrive 10 minutes before your scheduled appointment. If you need to reschedule or cancel, please contact us in advance.
+
+We look forward to welcoming you.
+
+Warm regards,
+**Team Dermaverse**`;
+}
+
+function formatWhatsAppPhone(phone: string): string {
+  const digits = phone.replace(/\D/g, "");
+  if (digits.length === 10) return `91${digits}`;
+  return digits;
+}
 
 /* ------------------------------------------------------------------ */
 /*  Notification Sound Pipeline (Web Audio API + In-Memory Decoded WAV) */
@@ -257,7 +300,7 @@ interface DoctorLoginViewProps {
 }
 
 function DoctorLoginView({ onSuccess }: DoctorLoginViewProps) {
-  const [email, setEmail] = useState("dermversewebsite1@gmail.com");
+  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -768,6 +811,7 @@ interface AppointmentCardProps {
   onReject: (id: string) => void;
   onRevert: (id: string) => void;
   onDelete: (id: string) => void;
+  onMessage: (appointment: Appointment) => void;
 }
 
 function AppointmentCard({
@@ -776,6 +820,7 @@ function AppointmentCard({
   onReject,
   onRevert,
   onDelete,
+  onMessage,
 }: AppointmentCardProps) {
   return (
     <div
@@ -855,6 +900,13 @@ function AppointmentCard({
             </span>
             <div className="flex gap-1.5">
               <button
+                onClick={() => onMessage(appointment)}
+                className="text-[11px] font-semibold px-2 py-1 rounded border border-teal-200 bg-teal-50 text-teal-800 hover:bg-teal-100 cursor-pointer flex items-center gap-1"
+                title="Open confirmation message"
+              >
+                <MessageCircle className="h-3 w-3" /> Message
+              </button>
+              <button
                 onClick={() => onRevert(appointment.id)}
                 className="text-[11px] font-semibold px-2 py-1 rounded border border-slate-200 text-slate-600 hover:bg-slate-100 cursor-pointer"
                 title="Move back to pending"
@@ -916,6 +968,7 @@ interface SlotColumnProps {
   onReject: (id: string) => void;
   onRevert: (id: string) => void;
   onDelete: (id: string) => void;
+  onMessage: (appointment: Appointment) => void;
 }
 
 function SlotColumn({
@@ -925,6 +978,7 @@ function SlotColumn({
   onReject,
   onRevert,
   onDelete,
+  onMessage,
 }: SlotColumnProps) {
   const { icon: SlotIcon, label } = SLOT_META[slot];
 
@@ -976,6 +1030,7 @@ function SlotColumn({
               onReject={onReject}
               onRevert={onRevert}
               onDelete={onDelete}
+              onMessage={onMessage}
             />
           ))
         )}
@@ -1151,6 +1206,107 @@ function AddAppointmentModal({ open, onClose, onAdd }: AddAppointmentModalProps)
 }
 
 /* ------------------------------------------------------------------ */
+/*  Confirmation Message Modal                                         */
+/* ------------------------------------------------------------------ */
+
+interface ConfirmationMessageModalProps {
+  appointment: Appointment | null;
+  onClose: () => void;
+  onCopySuccess: (msg: string) => void;
+}
+
+function ConfirmationMessageModal({
+  appointment,
+  onClose,
+  onCopySuccess,
+}: ConfirmationMessageModalProps) {
+  const [messageText, setMessageText] = useState(() =>
+    appointment ? buildConfirmationMessage(appointment) : ""
+  );
+  const [copied, setCopied] = useState(false);
+
+  if (!appointment) return null;
+
+  const waPhone = formatWhatsAppPhone(appointment.phone);
+  const waHref = `https://wa.me/${waPhone}?text=${encodeURIComponent(messageText)}`;
+
+  const handleCopy = async () => {
+    try {
+      await navigator.clipboard.writeText(messageText);
+      setCopied(true);
+      onCopySuccess(`Copied confirmation message for ${appointment.patientName}`);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      onCopySuccess("Could not copy message automatically");
+    }
+  };
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+      onClick={onClose}
+    >
+      <div
+        className="w-full max-w-lg rounded-xl bg-white p-6 shadow-xl border border-slate-200"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="flex items-center justify-between mb-3">
+          <div>
+            <h2 className="text-lg font-bold text-slate-900">
+              Appointment Confirmation Message
+            </h2>
+            <p className="text-xs text-slate-500 mt-0.5">
+              Pre-filled for {appointment.patientName} ({appointment.phone})
+            </p>
+          </div>
+          <button
+            onClick={onClose}
+            className="text-slate-400 hover:text-slate-600 cursor-pointer p-1"
+            aria-label="Close confirmation message modal"
+          >
+            <X className="h-5 w-5" />
+          </button>
+        </div>
+
+        <textarea
+          rows={14}
+          value={messageText}
+          onChange={(e) => setMessageText(e.target.value)}
+          className="w-full rounded-md border border-slate-300 p-3 text-xs leading-relaxed text-slate-800 font-sans focus:border-teal-600 focus:outline-none"
+        />
+
+        <div className="flex flex-wrap justify-end gap-2 pt-4">
+          <button
+            type="button"
+            onClick={onClose}
+            className="px-3.5 py-2 rounded-md border border-slate-300 text-slate-700 hover:bg-slate-50 cursor-pointer text-xs font-medium"
+          >
+            Close
+          </button>
+          <button
+            type="button"
+            onClick={handleCopy}
+            className="px-3.5 py-2 rounded-md border border-teal-200 bg-teal-50 text-teal-800 hover:bg-teal-100 cursor-pointer text-xs font-semibold flex items-center gap-1.5"
+          >
+            {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+            {copied ? "Copied" : "Copy Message"}
+          </button>
+          <a
+            href={waHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="px-4 py-2 rounded-md bg-emerald-600 text-white hover:bg-emerald-700 text-xs font-semibold shadow-xs flex items-center gap-1.5"
+          >
+            <MessageCircle className="h-3.5 w-3.5" />
+            Send via WhatsApp
+          </a>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------ */
 /*  Main dashboard                                                     */
 /* ------------------------------------------------------------------ */
 
@@ -1166,6 +1322,7 @@ export default function AdminDashboard() {
   const [viewMode, setViewMode] = useState<ViewMode>("kanban");
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [addModalOpen, setAddModalOpen] = useState(false);
+  const [confirmModalAppointment, setConfirmModalAppointment] = useState<Appointment | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
   // Show transient toast feedback
@@ -1254,7 +1411,6 @@ export default function AdminDashboard() {
 
     const unsubscribe = subscribeAppointments(
       (items) => {
-        // Play notification sound and show banner for appointments arriving after initial load
         if (!isInitialSnapshotRef.current) {
           const newAppointments = items.filter(
             (item) => !knownAppointmentIdsRef.current.has(item.id)
@@ -1286,16 +1442,19 @@ export default function AdminDashboard() {
   /* -- Actions ------------------------------------------------------ */
   const handleAccept = useCallback(
     async (id: string) => {
-      setAppointments((cur) => {
-        const target = cur.find((a) => a.id === id);
-        if (target) showToast(`Accepted: ${target.patientName}`);
-        return cur.map((a) =>
+      const target = appointments.find((a) => a.id === id);
+      setAppointments((cur) =>
+        cur.map((a) =>
           a.id === id ? { ...a, status: "Accepted" as const } : a
-        );
-      });
+        )
+      );
+      if (target) {
+        showToast(`Accepted: ${target.patientName}`);
+        setConfirmModalAppointment({ ...target, status: "Accepted" });
+      }
       await updateAppointmentStatus(id, "Accepted");
     },
-    [showToast]
+    [appointments, showToast]
   );
 
   const handleReject = useCallback(
@@ -1478,6 +1637,14 @@ export default function AdminDashboard() {
         onAdd={handleAddAppointment}
       />
 
+      {/* Confirmation Message Modal */}
+      <ConfirmationMessageModal
+        key={confirmModalAppointment?.id ?? "closed"}
+        appointment={confirmModalAppointment}
+        onClose={() => setConfirmModalAppointment(null)}
+        onCopySuccess={showToast}
+      />
+
       {/* Sidebar */}
       <Sidebar
         open={sidebarOpen}
@@ -1656,6 +1823,7 @@ export default function AdminDashboard() {
                   onReject={handleReject}
                   onRevert={handleRevert}
                   onDelete={handleDelete}
+                  onMessage={setConfirmModalAppointment}
                 />
                 <SlotColumn
                   slot="Evening"
@@ -1664,6 +1832,7 @@ export default function AdminDashboard() {
                   onReject={handleReject}
                   onRevert={handleRevert}
                   onDelete={handleDelete}
+                  onMessage={setConfirmModalAppointment}
                 />
                 <SlotColumn
                   slot="Night"
@@ -1672,6 +1841,7 @@ export default function AdminDashboard() {
                   onReject={handleReject}
                   onRevert={handleRevert}
                   onDelete={handleDelete}
+                  onMessage={setConfirmModalAppointment}
                 />
               </div>
             ) : (
@@ -1745,6 +1915,14 @@ export default function AdminDashboard() {
                                 )}
                                 {appt.status === "Accepted" && (
                                   <>
+                                    <button
+                                      onClick={() => setConfirmModalAppointment(appt)}
+                                      className="px-2 py-1 rounded border border-teal-200 bg-teal-50 text-teal-800 text-xs font-semibold hover:bg-teal-100 cursor-pointer flex items-center gap-1"
+                                      title="Open confirmation message"
+                                    >
+                                      <MessageCircle className="h-3 w-3" />
+                                      Message
+                                    </button>
                                     <button
                                       onClick={() => handleRevert(appt.id)}
                                       className="px-2 py-1 rounded border border-slate-200 text-slate-600 text-xs font-semibold hover:bg-slate-100 cursor-pointer"

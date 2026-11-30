@@ -340,10 +340,6 @@ export function HeroSlider({ slides }: { slides: HeroSlide[] }) {
     };
   }, [advance, autoplayRunning, pauseReasonKey, setProgress]);
 
-  const handleToggleAutoplay = () => {
-    // Play/pause button removed
-  };
-
   const handlePointerEnter = (event: ReactPointerEvent<HTMLElement>) => {
     if (!finePointer || event.pointerType !== "mouse") return;
   };

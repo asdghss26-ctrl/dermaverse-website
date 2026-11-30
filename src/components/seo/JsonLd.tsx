@@ -36,7 +36,9 @@ export function PhysicianJsonLd() {
     },
     telephone: clinic.phone.href.replace("tel:", ""),
     url: SITE_URL,
-    // TODO: add image URL when portrait is available
+    ...(clinic.doctor.portraitUrl
+      ? { image: `${SITE_URL}${encodeURI(clinic.doctor.portraitUrl)}` }
+      : {}),
   };
 
   return (

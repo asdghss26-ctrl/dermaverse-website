@@ -29,7 +29,7 @@ const slides: TreatmentSlide[] = [
     title: "Skin Brightening",
     description: "Advanced treatments for even tone and radiant skin.",
     image: "/images/what-to-do-skin-brightening.png",
-    link: "/services/pigmentation-chemical-peels",
+    link: "/services/pigmentation-and-melasma-treatment",
     alt: "Skin brightening treatment",
   },
   {
@@ -37,7 +37,7 @@ const slides: TreatmentSlide[] = [
     title: "Hair Restoration",
     description: "Targeted solutions to support healthier-looking hair.",
     image: "/images/hero/microneedling-hairline.webp",
-    link: "/services/hair-fall-scalp-care",
+    link: "/services/hair-regrowth-treatments",
     alt: "Hair restoration treatment",
   },
   {
@@ -45,7 +45,7 @@ const slides: TreatmentSlide[] = [
     title: "Anti-Ageing Treatment",
     description: "Personalised care to improve the appearance of fine lines.",
     image: "/images/what-to-do-anti-ageing.png",
-    link: "/services/anti-aging",
+    link: "/services/non-surgical-lifting-and-skin-tightening",
     alt: "Anti-ageing treatment",
   },
 ];

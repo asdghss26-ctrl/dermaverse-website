@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Clock, Droplets, Leaf, ScanFace, Sun, Zap } from "lucide-react";
+import { Droplets, Leaf, ScanFace, Sun, Zap } from "lucide-react";
 
 // TODO: confirm all treatment copy with the doctor.
 const treatments = [
@@ -13,25 +13,25 @@ const treatments = [
     title: "Pigmentation",
     description: "Targeted treatment for uneven tone and dark spots.",
     icon: Sun,
-    href: "/services/pigmentation-chemical-peels",
+    href: "/services/pigmentation-and-melasma-treatment",
   },
   {
     title: "Hair Loss",
     description: "Assessment and personalised care for thinning hair.",
     icon: Leaf,
-    href: "/services/hair-fall-scalp-care",
+    href: "/services/hair-loss-evaluation-and-management",
   },
   {
     title: "Laser Care",
     description: "Energy-based treatments tailored to your skin.",
     icon: Zap,
-    href: "/services/laser-treatments",
+    href: "/services/laser",
   },
   {
     title: "Skin Brightening",
     description: "Reveal a brighter, more even complexion.",
     icon: Droplets,
-    href: "/services/cosmetic-aesthetic-dermatology",
+    href: "/services/skin-rejuvenation-treatments",
   },
 ] as const;
 

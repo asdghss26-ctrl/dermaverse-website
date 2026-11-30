@@ -27,7 +27,6 @@ import { TrustStrip } from "@/components/ui/TrustStrip";
 import type { TrustItem } from "@/components/ui/TrustStrip";
 import { Hero } from "@/components/home/Hero";
 import { TreatmentsStrip } from "@/components/home/TreatmentsStrip";
-import { ProcessArch } from "@/components/home/ProcessArch";
 import { FAQAccordion } from "@/components/ui/FAQAccordion";
 import { ScrollReveal } from "@/components/ui/ScrollReveal";
 import { TreatmentImageSlider } from "@/components/home/TreatmentImageSlider";

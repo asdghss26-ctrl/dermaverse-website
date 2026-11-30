@@ -4,13 +4,25 @@ service cloud.firestore {
   match /databases/{database}/documents {
 
     match /appointments/{appointmentId} {
-      // 1. Any public patient can submit an appointment request (create only)
-      allow create: if request.resource.data.patientName is string
+      // 1. Public patient booking: create-only with strict schema & status validation
+      allow create: if request.resource.data.keys().hasOnly([
+                        'patientName', 'phone', 'concern', 'timeSlot', 'message', 'status', 'createdAt'
+                      ])
+                    && request.resource.data.patientName is string
                     && request.resource.data.patientName.size() > 0
-                    && request.resource.data.phone is string;
+                    && request.resource.data.patientName.size() <= 120
+                    && request.resource.data.phone is string
+                    && request.resource.data.phone.size() >= 10
+                    && request.resource.data.phone.size() <= 20
+                    && request.resource.data.concern is string
+                    && request.resource.data.concern.size() > 0
+                    && request.resource.data.concern.size() <= 200
+                    && request.resource.data.timeSlot in ['Morning', 'Evening', 'Night']
+                    && request.resource.data.status == 'Pending';
 
-      // 2. Only authenticated clinic staff / doctors can read, update, or delete
-      allow read, update, delete: if request.auth != null;
+      // 2. Only the authorized clinic doctor account can read, update, or delete
+      allow read, update, delete: if request.auth != null
+                                  && request.auth.token.email == 'dermversewebsite1@gmail.com';
     }
   }
 }
