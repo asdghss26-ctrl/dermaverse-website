@@ -372,7 +372,7 @@ function DoctorLoginView({ onSuccess }: DoctorLoginViewProps) {
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="dermversewebsite1@gmail.com"
+                placeholder="Enter username"
                 autoComplete="off"
                 className="w-full rounded-lg border border-slate-300 py-2.5 px-3.5 text-sm text-slate-900 outline-none focus:border-teal-600 focus:ring-1 focus:ring-teal-600 transition-all"
               />
