@@ -10,13 +10,16 @@ const experiencePhrase = clinic.doctor.experience
   ? ` with ${clinic.doctor.experience} of experience`
   : "";
 
-const aboutDescription = `Learn about ${clinic.doctor.name}, Consultant Dermatologist${experiencePhrase} offering clinical dermatology, aesthetic procedures and laser treatments in Adyar, Chennai.`;
+const aboutDescription = `Meet ${clinic.doctor.name}, Adyar dermatologist${experiencePhrase} offering clinical dermatology, aesthetic procedures and laser treatments in Adyar, Chennai.`;
 
 export const metadata: Metadata = {
-  title: "About Dr. Jansi Priyadharshini A",
+  title: "Dr. Jansi Priyadharshini A — Adyar Dermatologist",
   description: aboutDescription,
+  alternates: {
+    canonical: "/about",
+  },
   openGraph: {
-    title: `About Dr. Jansi Priyadharshini A | ${clinic.fullName}`,
+    title: `Dr. Jansi Priyadharshini A — Adyar Dermatologist | ${clinic.fullName}`,
     description: aboutDescription,
     url: "/about",
     siteName: clinic.fullName,

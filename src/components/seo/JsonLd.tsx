@@ -55,7 +55,28 @@ export function LocalBusinessJsonLd() {
     "@type": "MedicalBusiness",
     "@id": `${SITE_URL}/#clinic`,
     name: clinic.fullName,
-    description: clinic.doctor.approach,
+    alternateName: "Adyar Dermatologist - Dr. Jansi's Dermverse",
+    description: `Adyar dermatologist clinic in Chennai led by ${clinic.doctor.name}. ${clinic.doctor.approach}`,
+    medicalSpecialty: "Dermatology",
+    areaServed: {
+      "@type": "Place",
+      name: "Adyar, Chennai",
+    },
+    openingHoursSpecification: [
+      {
+        "@type": "OpeningHoursSpecification",
+        dayOfWeek: [
+          "Monday",
+          "Tuesday",
+          "Wednesday",
+          "Thursday",
+          "Friday",
+          "Saturday",
+        ],
+        opens: "10:00",
+        closes: "20:00",
+      },
+    ],
     telephone: clinic.phone.href.replace("tel:", ""),
     url: SITE_URL,
     address: {

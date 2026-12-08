@@ -21,14 +21,27 @@ const jost = Jost({
 
 export const metadata: Metadata = {
   title: {
-    default: `${clinic.fullName} | Adyar, Chennai`,
+    default: `${clinic.fullName} | Adyar Dermatologist, Chennai`,
     template: `%s | ${clinic.fullName}`,
   },
-  description: clinic.doctor.approach,
+  description: `Consult ${clinic.doctor.name}, Adyar dermatologist in Chennai. ${clinic.doctor.approach}`,
+  keywords: [
+    "Adyar Dermatologist",
+    "Dermatologist in Adyar",
+    "Best Dermatologist in Adyar Chennai",
+    "Skin Specialist Adyar",
+    "Dr. Jansi Priyadharshini A",
+    "Dr. Jansi's Dermverse",
+    "Skin Hair and Laser Clinic Adyar",
+    "Paediatric Dermatologist Adyar",
+  ],
   metadataBase: new URL(SITE_URL),
+  alternates: {
+    canonical: "/",
+  },
   openGraph: {
-    title: clinic.fullName,
-    description: clinic.doctor.approach,
+    title: `${clinic.fullName} | Adyar Dermatologist`,
+    description: `Consult ${clinic.doctor.name}, Adyar dermatologist in Chennai. ${clinic.doctor.approach}`,
     siteName: clinic.fullName,
     locale: "en_IN",
     type: "website",

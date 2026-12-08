@@ -6,11 +6,14 @@ import { services } from "@/data/services";
 import { PhysicianJsonLd, LocalBusinessJsonLd } from "@/components/seo/JsonLd";
 
 export const metadata: Metadata = {
-  title: `${clinic.fullName} | Adyar, Chennai`,
-  description: clinic.doctor.approach,
+  title: `Adyar Dermatologist | ${clinic.fullName}`,
+  description: `Consult ${clinic.doctor.name}, trusted Adyar dermatologist in Chennai for clinical dermatology, paediatric skin care, hair loss, and laser treatments.`,
+  alternates: {
+    canonical: "/",
+  },
   openGraph: {
-    title: `${clinic.fullName} | Adyar, Chennai`,
-    description: clinic.doctor.approach,
+    title: `Adyar Dermatologist | ${clinic.fullName}`,
+    description: `Consult ${clinic.doctor.name}, trusted Adyar dermatologist in Chennai for clinical dermatology, paediatric skin care, hair loss, and laser treatments.`,
     url: "/",
     siteName: clinic.fullName,
     locale: "en_IN",
