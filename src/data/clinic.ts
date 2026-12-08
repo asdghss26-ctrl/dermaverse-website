@@ -1,7 +1,6 @@
 /** clinic.ts: All clinic-wide content. Replace values when client confirms. */
 
-// TODO: confirm production domain with client
-export const SITE_URL = "https://dermverse.in";
+export const SITE_URL = "https://dermverseclinic.com";
 
 export const clinic = {
   name: "Dr. Jansi’s DERMVERSE",
