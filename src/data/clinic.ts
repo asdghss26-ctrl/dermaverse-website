@@ -50,6 +50,11 @@ export const clinic = {
 
   email: "dermverseclinic@gmail.com",
 
+  instagram: {
+    handle: "@dermverseclinic",
+    url: "https://www.instagram.com/dermverseclinic/",
+  },
+
   hours: "Mon to Sat, 10:00 AM – 8:00 PM | Sunday: Closed",
   openingHours: "10:00 AM – 8:00 PM",
   weeklyHoliday: "Sunday",

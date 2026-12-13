@@ -19,7 +19,7 @@ export function ScrollReveal({
       className={className}
       initial={reduceMotion ? false : { opacity: 0, y: 16 }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.18 }}
+      viewport={{ once: true, amount: "some" }}
       transition={
         reduceMotion
           ? { duration: 0 }

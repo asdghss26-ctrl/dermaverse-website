@@ -33,6 +33,7 @@ import { TreatmentsStrip } from "@/components/home/TreatmentsStrip";
 import { FAQAccordion } from "@/components/ui/FAQAccordion";
 import { ScrollReveal } from "@/components/ui/ScrollReveal";
 import { TreatmentImageSlider } from "@/components/home/TreatmentImageSlider";
+import { InstagramReelsSection } from "@/components/home/InstagramReelsSection";
 import { VisitSection } from "@/components/home/VisitSection";
 import { CalendarDays, ArrowRight } from "lucide-react";
 import { Star } from "lucide-react";
@@ -253,7 +254,7 @@ export default function HomePage() {
         </div>
       </Section>
 
-     
+      <InstagramReelsSection />
 
       {googleUrl && (
         <Section id="reviews" background="cream" ariaLabel="Patient reviews">
