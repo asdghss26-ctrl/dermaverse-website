@@ -1,6 +1,6 @@
 # Appointment workflow
 
-14 December 2026 · Doctor dashboard update
+15 December 2026 · Doctor dashboard update
 
 **Release dependency** — Keep the scheduled booking form and API together. The verified production rules already require a date and slot. Restoring the old website in full would break submissions. The dashboard layout change requires no Firestore release.
 
@@ -32,7 +32,7 @@ The clinic data lists Monday through Saturday, 10 am to 8 pm, closed Sunday. Slo
 
 ## Doctor workflow
 
-1. Columns and Table show the patient’s name, phone number, concern, date, slot and status to the authorized doctor. Select the name or **Details** to read notes and the submission time. Keep the screen private. Search filters this page as you type. Press Enter or choose **Search all pages** for a full search. Directory includes undated and archived records. Status totals count active records across pages. Column counts apply to the visible selection.
+1. Columns and Table show the patient’s name, phone number, concern, date, slot and status to the authorized doctor. Select the patient’s name to read notes and the submission time. On a confirmed appointment, expand **Appointment details** below the message. Keep the screen private. Search filters this page as you type. Press Enter or choose **Search all pages** for a full search. Find **Archived** and **Directory** under Quick Links in the sidebar. Directory includes undated and archived records. Status totals count active records across pages. Column counts apply to the visible selection.
 2. Select **Accept** or **Reject** directly on a card, in a table row or in the details panel. **Accept** uses the patient’s existing choices. The transaction checks identity, status, revision, preferences and the time window in India. Firestore checks the date, slot and closing time.
 3. **Reject** waits for a successful update, clears any prior schedule and closes the dialog. Rejection, archive and restore do not open WhatsApp. Archive requires confirmation. Restore preserves the previous status and schedule.
 4. **Manual review required** means the request needs attention. Missing or expired dates, Sunday appointments, unknown slots and inconsistent confirmations cannot produce a draft. Check the request with the patient. If a replacement is needed, use New appointment with the agreed date and slot, then Save request or Accept. Keep the original for review or archive it. No automatic rescheduling or migration occurs.

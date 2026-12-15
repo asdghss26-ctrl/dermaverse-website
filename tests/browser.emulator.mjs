@@ -210,6 +210,13 @@ await run(async (browser) => {
       await route.fulfill({ status: 200, contentType: "text/html", body: "Synthetic handoff" });
     });
     const filter = page.locator("input[type=search]");
+    await page.locator("main header").getByText("Doctor Dashboard", { exact: true }).waitFor();
+    assert.equal(await page.locator("main").getByRole("button", { name: "Archived" }).count(), 0);
+    await btn("Open sidebar").click();
+    await btn("Directory").click();
+    await page.getByText(/Includes undated and archived requests/).waitFor();
+    await btn("All").click();
+    await page.getByText(/Live · Page/).waitFor();
     await filter.fill("Synthetic Undated");
     assert.ok(await btn("Accept").isDisabled());
     await btn("Review request").click();
@@ -225,10 +232,19 @@ await run(async (browser) => {
     assert.equal(await card.locator("a").getAttribute("href"), "tel:+910000000000");
     assert.ok((await card.innerText()).includes("5 Jan 2099"));
     assert.ok(!(await card.innerText()).includes(submitted.message));
+    const accept = card.getByRole("button", { name: "Accept", exact: true });
+    const reject = card.getByRole("button", { name: "Reject", exact: true });
+    assert.equal(await accept.evaluate(el => getComputedStyle(el).backgroundColor), "rgb(5, 150, 105)");
+    assert.equal(await reject.evaluate(el => getComputedStyle(el).backgroundColor), "rgb(220, 38, 38)");
     for (const width of [320, 390, 768, 1024, 1366]) {
       await page.setViewportSize({ width, height: 800 });
       assert.ok(await page.locator("main").evaluate((el) => el.scrollWidth <= el.clientWidth));
       assert.ok(await card.evaluate((el) => el.scrollWidth <= el.clientWidth));
+      assert.equal((await accept.boundingBox()).y, (await reject.boundingBox()).y);
+      const tops = await page.locator("main section h3").evaluateAll(headers =>
+        headers.map(header => header.getBoundingClientRect().top));
+      assert.equal(tops.length, 3);
+      assert.equal(new Set(tops).size, width >= 768 ? 1 : 3);
     }
     await btn("Review request").click();
     assert.equal(await page.locator("dialog input,dialog select").count(), 0);
@@ -266,6 +282,11 @@ await run(async (browser) => {
     assert.equal((await read()).status, "Pending");
     release();
     await page.locator("dialog pre").waitFor();
+    await page.getByRole("dialog", { name: "Appointment Confirmation Message" }).waitFor();
+    assert.ok(!await page.locator("dialog details").evaluate(el => el.open));
+    await page.locator("dialog summary").click();
+    await page.locator("dialog").getByText(submitted.message, { exact: true }).waitFor();
+    await page.locator("dialog summary").click();
     const expected = `Hello Synthetic QA,
 
 Greetings from DERMVERSE!
@@ -312,6 +333,7 @@ Team DERMVERSE`;
     const manualName = "Synthetic Manual " + id.slice(-8);
     await filter.fill("");
     await btn("New appointment").click();
+    await page.getByRole("dialog", { name: "Add New Appointment" }).waitFor();
     await page.locator("[name=name]").fill(manualName);
     await page.locator("[name=phone]").fill("0000000000");
     await page.locator("[name=preferred]").selectOption("Morning");

@@ -20,10 +20,14 @@ import {
   type TimeSlot,
 } from "@/lib/schedule";
 
-const field = "mt-1 w-full min-h-11 rounded-md border border-slate-400 bg-white px-3 text-base";
+const field =
+  "mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm font-normal outline-none focus:border-teal-600 focus:ring-1 focus:ring-teal-600";
 const button =
-  "min-h-11 rounded-md border border-slate-400 bg-white px-3 text-sm font-medium text-slate-800 hover:bg-slate-100";
-const primary = "min-h-11 rounded-md bg-teal-800 px-4 text-sm font-semibold text-white hover:bg-teal-900";
+  "rounded-md border border-slate-300 bg-white px-3.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50";
+const primary =
+  "rounded-md bg-teal-700 px-4 py-2 text-xs font-semibold text-white shadow-xs hover:bg-teal-800";
+const whatsapp =
+  "inline-flex items-center justify-center gap-1.5 rounded-md bg-emerald-600 px-4 py-2 text-xs font-semibold text-white shadow-xs hover:bg-emerald-700";
 const slotLabel = (id: TimeSlot | null) => slots.find((s) => s.id === id)?.time ?? "Needs review";
 
 function Details({ item }: { item: Appointment }) {
@@ -158,6 +162,7 @@ export function AppointmentDialog({
     void act(button?.getAttribute("value") === "Accepted" ? "Accepted" : "Pending", manual);
   }
 
+  const showingMessage = Boolean(item && message && !archive);
   return (
     <dialog
       ref={dialog}
@@ -166,23 +171,46 @@ export function AppointmentDialog({
         e.preventDefault();
         if (!busy) close();
       }}
-      className="fixed m-auto w-[min(32rem,94vw)] max-h-[90dvh] overflow-y-auto rounded-xl bg-white p-5 text-slate-800 shadow-xl backdrop:bg-black/50"
+      className={
+        "fixed m-auto max-h-[90dvh] overflow-y-auto rounded-xl border border-slate-200 bg-white p-5 text-slate-800 shadow-xl backdrop:bg-black/50 " +
+        (item ? "w-[min(32rem,94vw)] sm:p-6" : "w-[min(28rem,94vw)]")
+      }
     >
-      <div className="mb-3 flex items-center justify-between gap-3">
-        <h2 className="text-lg" id="appointment-title">
-          {item ? "Appointment details" : "New appointment"}
-        </h2>
+      <div
+        className={
+          item
+            ? "mb-3 flex items-center justify-between gap-3"
+            : "-mx-5 -mt-5 flex items-center justify-between border-b border-slate-200 bg-slate-50 px-5 py-3.5"
+        }
+      >
+        <div>
+          <h2
+            className={item ? "text-lg font-bold text-slate-900" : "text-sm font-semibold text-slate-900"}
+            id="appointment-title"
+          >
+            {showingMessage
+              ? "Appointment Confirmation Message"
+              : item
+                ? "Appointment details"
+                : "Add New Appointment"}
+          </h2>
+          {showingMessage && item && (
+            <p className="mt-0.5 text-xs text-slate-500">
+              Pre-filled for {item.patientName} ({item.phone})
+            </p>
+          )}
+        </div>
         <button
           type="button"
           aria-label="Close appointment"
           disabled={busy}
           onClick={close}
-          className="grid size-11 shrink-0 place-items-center"
+          className="shrink-0 rounded p-1 text-slate-400 hover:text-slate-600"
         >
-          <X size={20} />
+          <X size={item ? 20 : 16} />
         </button>
       </div>
-      {item && <Details item={item} />}
+      {item && !showingMessage && <Details item={item} />}
       {!ready && (
         <p role="status">
           Waiting for the current appointment. If it remains unavailable, close and refresh.
@@ -212,13 +240,16 @@ export function AppointmentDialog({
       )}
       {!item ? (
         <form method="post" onSubmit={submit} className="mt-4">
-          <fieldset className="min-w-0 space-y-3 disabled:opacity-60" disabled={busy || !ready}>
+          <fieldset
+            className="min-w-0 space-y-4 text-xs font-semibold text-slate-700 disabled:opacity-60"
+            disabled={busy || !ready}
+          >
             <label className="block">
-              Patient name
+              Patient Name *
               <input className={field} name="name" required maxLength={120} />
             </label>
             <label className="block">
-              Mobile number
+              Phone Number *
               <input
                 className={field}
                 name="phone"
@@ -229,39 +260,41 @@ export function AppointmentDialog({
               />
             </label>
             <label className="block">
-              Consultation reason
+              Concern / Treatment *
               <select className={field} name="concern">
                 {titles.map((title) => (
                   <option key={title}>{title}</option>
                 ))}
               </select>
             </label>
-            <label className="block">
-              Preferred date (IST)
-              <input className={field} type="date" name="date" required min={today} />
-            </label>
-            <label className="block">
-              Preferred slot (IST)
-              <select className={field} name="preferred" required defaultValue="">
-                <option value="" disabled>
-                  Select a time
-                </option>
-                {slots.map((s) => (
-                  <option key={s.id} value={s.id}>
-                    {s.label} · {s.id} · {s.time}
+            <div className="grid gap-3 min-[400px]:grid-cols-2">
+              <label className="block min-w-0">
+                Preferred date (IST) *
+                <input className={field} type="date" name="date" required min={today} />
+              </label>
+              <label className="block">
+                Time Slot (IST) *
+                <select className={field} name="preferred" required defaultValue="">
+                  <option value="" disabled>
+                    Select a time
                   </option>
-                ))}
-              </select>
-            </label>
-            <div className="flex flex-wrap gap-2">
-              <button type="submit" className={button} value="Pending">
-                Save request
-              </button>
-              <button type="submit" className={primary} value="Accepted">
-                Accept
-              </button>
+                  {slots.map((s) => (
+                    <option key={s.id} value={s.id}>
+                      {s.label} ({s.time})
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </div>
+            <div className="flex flex-wrap justify-end gap-2 border-t border-slate-200 pt-3">
               <button type="button" className={button} onClick={close}>
                 Cancel
+              </button>
+              <button type="submit" className={primary} value="Pending">
+                Save request
+              </button>
+              <button type="submit" className={whatsapp} value="Accepted">
+                Accept
               </button>
             </div>
           </fieldset>
@@ -292,34 +325,20 @@ export function AppointmentDialog({
             <>
               {message && (
                 <>
-                  <pre className="whitespace-pre-wrap rounded-md bg-slate-100 p-3 font-sans text-sm">
+                  <pre className="max-h-[45dvh] overflow-y-auto whitespace-pre-wrap rounded-md border border-slate-300 p-3 font-sans text-xs leading-relaxed text-slate-800 [overflow-wrap:anywhere]">
                     {message}
                   </pre>
-                  <p className="text-sm" role="status">
+                  <p className={blocked ? "text-sm text-amber-900" : "sr-only"} role="status">
                     {blocked
                       ? "WhatsApp did not open. Open it in this tab or copy the message."
                       : "Check the recipient and draft in WhatsApp. Only you can send it."}
                   </p>
-                  <div className="flex flex-wrap gap-2">
-                    {nationalPhone(item.phone) &&
-                      (blocked ? (
-                        <button
-                          className={primary}
-                          disabled={!online}
-                          onClick={() => {
-                            if (!openConversation(item, null, true))
-                              setCopy("Check the connection and schedule before trying again.");
-                          }}
-                        >
-                          <MessageCircle size={16} className="inline" /> Open WhatsApp
-                        </button>
-                      ) : (
-                        <button className={primary} disabled={!online} onClick={() => act("Resend")}>
-                          <MessageCircle size={16} className="inline" /> Resend confirmation
-                        </button>
-                      ))}
+                  <div className="flex flex-wrap justify-end gap-2">
+                    <button className={button} onClick={close}>
+                      Close
+                    </button>
                     <button
-                      className={button}
+                      className="inline-flex items-center justify-center gap-1.5 rounded-md border border-teal-200 bg-teal-50 px-3.5 py-2 text-xs font-semibold text-teal-800 hover:bg-teal-100"
                       onClick={async () => {
                         if (!confirmationFor(item)) {
                           setCopy("Check the appointment schedule.");
@@ -335,8 +354,25 @@ export function AppointmentDialog({
                     >
                       <Copy size={16} className="inline" /> Copy message
                     </button>
+                    {nationalPhone(item.phone) &&
+                      (blocked ? (
+                        <button
+                          className={whatsapp}
+                          disabled={!online}
+                          onClick={() => {
+                            if (!openConversation(item, null, true))
+                              setCopy("Check the connection and schedule before trying again.");
+                          }}
+                        >
+                          <MessageCircle size={16} className="inline" /> Open WhatsApp
+                        </button>
+                      ) : (
+                        <button className={whatsapp} disabled={!online} onClick={() => act("Resend")}>
+                          <MessageCircle size={16} className="inline" /> Resend confirmation
+                        </button>
+                      ))}
                   </div>
-                  <p role="status">{copy}</p>
+                  {copy && <p role="status">{copy}</p>}
                 </>
               )}
               {item.status !== "Accepted" && !review && (
@@ -344,28 +380,48 @@ export function AppointmentDialog({
                   Accept saves the requested date and slot, then opens a WhatsApp draft for you to send.
                 </p>
               )}
-              <div className="flex flex-wrap gap-2">
-                {item.status !== "Accepted" && (
-                  <button
-                    disabled={Boolean(review) || !online}
-                    className={primary + " disabled:opacity-50"}
-                    onClick={() => act("Accepted")}
-                  >
-                    <Check className="inline" size={16} /> Accept
+              {showingMessage ? (
+                <details className="text-xs text-slate-600">
+                  <summary className="cursor-pointer font-medium">Appointment details</summary>
+                  <div className="mt-3 space-y-3">
+                    <Details item={item} />
+                    <div className="flex gap-2">
+                      <button className={button} onClick={() => act("Rejected")}>
+                        Reject
+                      </button>
+                      <button className={button} onClick={() => setArchive(true)}>
+                        Archive
+                      </button>
+                    </div>
+                  </div>
+                </details>
+              ) : (
+                <div className="flex flex-wrap justify-end gap-2">
+                  {item.status !== "Accepted" && (
+                    <button
+                      disabled={Boolean(review) || !online}
+                      className={whatsapp + " disabled:opacity-50"}
+                      onClick={() => act("Accepted")}
+                    >
+                      <Check size={14} /> Accept
+                    </button>
+                  )}
+                  {item.status !== "Rejected" && (
+                    <button
+                      className="rounded-md bg-red-600 px-4 py-2 text-xs font-semibold text-white hover:bg-red-700"
+                      onClick={() => act("Rejected")}
+                    >
+                      Reject
+                    </button>
+                  )}
+                  <button className={button} onClick={() => setArchive(true)}>
+                    Archive
                   </button>
-                )}
-                {item.status !== "Rejected" && (
-                  <button className={button} onClick={() => act("Rejected")}>
-                    Reject
+                  <button className={button} onClick={close}>
+                    Close
                   </button>
-                )}
-                <button className={button} onClick={() => setArchive(true)}>
-                  Archive
-                </button>
-                <button className={button} onClick={close}>
-                  Close
-                </button>
-              </div>
+                </div>
+              )}
             </>
           )}
         </fieldset>
