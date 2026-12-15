@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Image from "next/image";
-import Link from "next/link";
-import { Suspense } from "react";
-import { ArrowLeft, Phone } from "lucide-react";
+import { pageMetadata } from "@/lib/metadata";
+import { Breadcrumbs } from "@/components/seo/JsonLd";
+import { Phone } from "lucide-react";
 import { clinic } from "@/data/clinic";
 import { services, getServiceBySlug } from "@/data/services";
 import { Section } from "@/components/ui/Section";
@@ -19,8 +19,6 @@ import {
 } from "@/lib/serviceCategories";
 import styles from "@/components/services/services.module.css";
 
-/** Render blocking so the dynamic route can read params without a Suspense shell. */
-export const instant = false;
 
 /** Pre-generate the three categories plus every treatment detail slug. */
 export function generateStaticParams() {
@@ -38,24 +36,10 @@ export async function generateMetadata({
   const { category } = await params;
   const config = getCategoryConfig(toCategorySlug(category));
 
-  if (config) {
-    return {
-      title: config.metaTitle,
-      description: config.metaDescription,
-    };
-  }
-
+  if (config) return pageMetadata("/services/" + config.slug, config.metaTitle, config.metaDescription);
   const service = getServiceBySlug(category);
-  if (!service) return { title: "Service Not Found" };
-
-  return {
-    title: service.title,
-    description: service.shortDescription,
-    openGraph: {
-      title: `${service.title} | ${clinic.fullName}`,
-      description: service.shortDescription,
-    },
-  };
+  if (!service) notFound();
+  return pageMetadata("/services/" + service.slug, service.title, service.shortDescription);
 }
 
 export default async function ServicesCategoryPage({
@@ -73,17 +57,15 @@ export default async function ServicesCategoryPage({
       <div className={styles.page}>
         <Section background="cream" className="pt-6 pb-6 md:pt-14 md:pb-8">
           <div className={styles.categoryTop}>
-            <Link href="/services" className={`${styles.backLink} fade-in`}>
-              ← Back to Services
-            </Link>
+            <Breadcrumbs category={config} />
 
             <div className={`${styles.banner} fade-in-delay`}>
               <Image
                 src={config.image}
                 alt=""
                 fill
-                priority
-                sizes="(min-width: 768px) 1200px, 100vw"
+                preload
+                sizes="(min-width: 1264px) 1200px, 100vw"
                 className={styles.bannerImage}
               />
               <div className={styles.bannerScrim} aria-hidden="true" />
@@ -97,9 +79,10 @@ export default async function ServicesCategoryPage({
 
         <Section background="cream" className="pt-0 pb-10 md:pb-14">
           <div className={styles.treatmentsInner}>
-            <Suspense fallback={<div className={styles.loading} aria-hidden="true" />}>
-              <CategoryTreatments key={config.slug} treatments={treatments} />
-            </Suspense>
+            <CategoryTreatments key={config.slug} treatments={treatments.map(
+              ({ slug, category, subcategory, title, shortDescription }) =>
+                ({ slug, category, subcategory, title, shortDescription })
+            )} />
           </div>
         </Section>
 
@@ -132,41 +115,18 @@ export default async function ServicesCategoryPage({
   const detailCategoryConfig = detailCategory
     ? getCategoryConfig(detailCategory)
     : undefined;
-  const detailCategoryHref = detailCategory
-    ? `/services/${detailCategory}`
-    : "/services";
-  const related = services
-    .filter(
-      (item) =>
-        normalizeCategory(item.category) === detailCategory &&
-        item.slug !== service.slug
-    )
+  const peers = services.filter(item => normalizeCategory(item.category) === detailCategory);
+  const index = peers.indexOf(service);
+  const related = [...peers.slice(index + 1), ...peers.slice(0, index)]
+    .filter(item => item.slug !== service.slug)
+    .sort((a, b) => Number(b.subcategory === service.subcategory) - Number(a.subcategory === service.subcategory))
     .slice(0, 3);
 
   return (
     <div className={styles.page}>
       <Section background="cream" className="pt-6 pb-10 md:pt-12 md:pb-14">
         <div className="max-w-3xl mx-auto">
-          <div className={styles.detailHeaderRow}>
-            <Link
-              href={detailCategoryHref}
-              className={styles.detailBackLink}
-            >
-              <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-              {detailCategoryConfig
-                ? `Back to ${detailCategoryConfig.label}`
-                : "All services"}
-            </Link>
-
-            {detailCategoryConfig && (
-              <Link
-                href={detailCategoryHref}
-                className={styles.detailBadgeLink}
-              >
-                {detailCategoryConfig.label}
-              </Link>
-            )}
-          </div>
+          <Breadcrumbs category={detailCategoryConfig} service={service} />
 
           <h1 className="display-lg text-brown mt-2 mb-4">
             {service.title}
@@ -181,7 +141,7 @@ export default async function ServicesCategoryPage({
                 src={service.imageUrl}
                 alt={service.title}
                 fill
-                priority
+                preload
                 sizes="(min-width: 1024px) 768px, 100vw"
                 className="object-cover"
               />

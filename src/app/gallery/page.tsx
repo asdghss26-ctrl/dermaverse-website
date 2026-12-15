@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/metadata";
 import { clinic } from "@/data/clinic";
 import { galleryItems } from "@/data/gallery";
 import { Section } from "@/components/ui/Section";
@@ -6,19 +6,7 @@ import { Button } from "@/components/ui/Button";
 import { GalleryGrid } from "@/components/gallery/GalleryGrid";
 import { ScrollReveal } from "@/components/ui/ScrollReveal";
 
-export const metadata: Metadata = {
-  title: "Gallery",
-  description: `Take a look inside ${clinic.fullName}. A clean, comfortable dermatology clinic in Adyar, Chennai.`,
-  openGraph: {
-    title: `Gallery | ${clinic.fullName}`,
-    description: `Take a look inside ${clinic.fullName}. A clean, comfortable dermatology clinic in Adyar, Chennai.`,
-    url: "/gallery",
-    siteName: clinic.fullName,
-    locale: "en_IN",
-    type: "website",
-    images: [{ url: "/images/og-image.jpg", width: 1200, height: 630 }],
-  },
-};
+export const metadata = pageMetadata("/gallery", "Clinic gallery", `Take a look inside ${clinic.fullName}. A clean, comfortable dermatology clinic in Adyar, Chennai.`);
 
 export default function GalleryPage() {
   return (

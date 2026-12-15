@@ -1,4 +1,5 @@
-import type { Metadata } from "next";
+import { Breadcrumbs } from "@/components/seo/JsonLd";
+import { pageMetadata } from "@/lib/metadata";
 import { clinic } from "@/data/clinic";
 import { Section } from "@/components/ui/Section";
 import { Button } from "@/components/ui/Button";
@@ -7,18 +8,7 @@ import { getCategoryList } from "@/lib/serviceCategories";
 import { Phone } from "lucide-react";
 import styles from "@/components/services/services.module.css";
 
-export const metadata: Metadata = {
-  title: "Services",
-  description: `Explore dermatology services at ${clinic.fullName}: skin care, hair and scalp care, and laser treatments in Adyar, Chennai.`,
-  openGraph: {
-    title: `Services | ${clinic.fullName}`,
-    description: `Explore dermatology services at ${clinic.fullName}: skin care, hair and scalp care, and laser treatments in Adyar, Chennai.`,
-    url: "/services",
-    siteName: clinic.fullName,
-    locale: "en_IN",
-    type: "website",
-  },
-};
+export const metadata = pageMetadata("/services", "Skin, hair and laser treatments", `Explore dermatology services at ${clinic.fullName}: skin care, hair and scalp care, and laser treatments in Adyar, Chennai.`);
 
 export default function ServicesPage() {
   const categories = getCategoryList();
@@ -26,6 +16,7 @@ export default function ServicesPage() {
   return (
     <>
       <Section background="cream" className="pt-6 pb-8 md:pt-12 md:pb-8">
+        <Breadcrumbs />
         <div className="text-center max-w-2xl mx-auto">
           <p className="eyebrow mb-3 md:mb-4 text-sand-strong fade-in">
             Our practice

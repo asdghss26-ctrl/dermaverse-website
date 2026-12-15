@@ -54,9 +54,7 @@ export function TrustStrip({ items, className }: TrustStripProps) {
               <span
                 className={cn(
                   "font-sans text-base leading-snug tracking-[-0.01em] text-brown",
-                  item.icon === "clock"
-                    ? "whitespace-nowrap max-[339px]:whitespace-normal"
-                    : "whitespace-nowrap"
+                  "min-w-0 whitespace-normal"
                 )}
               >
                 {value}
@@ -83,7 +81,7 @@ export function TrustStrip({ items, className }: TrustStripProps) {
                 aria-hidden="true"
               />
               <div className="flex flex-col">
-                <span className="font-heading text-[clamp(18px,1.5vw,22px)] leading-tight text-brown whitespace-nowrap">
+                <span className="font-heading text-[clamp(18px,1.5vw,22px)] leading-tight text-brown">
                   {item.value}
                 </span>
                 <span className="eyebrow mt-1 text-sand-strong">{item.label}</span>
@@ -95,7 +93,7 @@ export function TrustStrip({ items, className }: TrustStripProps) {
             <div
               key={item.label}
               className={cn(
-                "flex flex-1 items-center justify-center px-6 h-full",
+                "flex flex-1 items-center justify-center min-w-0 px-2 lg:px-6 h-full",
                 i > 0 && "border-l border-sand"
               )}
             >

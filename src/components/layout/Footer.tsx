@@ -110,7 +110,7 @@ export function Footer() {
 
           <div
             className="md:hidden"
-            style={{ height: "calc(48px + env(safe-area-inset-bottom))" }}
+            style={{ height: "calc(88px + env(safe-area-inset-bottom))" }}
           />
         </div>
       </div>

@@ -1,41 +1,39 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useSyncExternalStore, useMemo, useState } from "react";
 import { Search, X } from "lucide-react";
-import type { Service } from "@/data/services";
+import type { TreatmentSummary } from "@/lib/serviceGroups";
 import { getServiceGroups } from "@/lib/serviceGroups";
 import { SubcategoryChips } from "./SubcategoryChips";
 import { TreatmentRow } from "./TreatmentRow";
 import styles from "./services.module.css";
 
+function subscribe(refresh: () => void) {
+  window.addEventListener("popstate", refresh);
+  window.addEventListener("treatment-filter", refresh);
+  return () => {
+    window.removeEventListener("popstate", refresh);
+    window.removeEventListener("treatment-filter", refresh);
+  };
+}
+
 const COLLAPSED_LIMIT = 12;
 
 interface CategoryTreatmentsProps {
-  treatments: Service[];
+  treatments: TreatmentSummary[];
 }
 
 export function CategoryTreatments({ treatments }: CategoryTreatmentsProps) {
-  const router = useRouter();
-  const pathname = usePathname();
-  const searchParams = useSearchParams();
+  const requestedGroup = useSyncExternalStore(subscribe,
+    () => new URLSearchParams(location.search).get("group"), () => null);
   const [query, setQuery] = useState("");
   const [expanded, setExpanded] = useState<Set<string>>(() => new Set());
 
-  const groups = useMemo(() => getServiceGroups(treatments), [treatments]);
-  const requestedGroup = searchParams.get("group");
-  const selectedGroup =
-    groups.find((group) => group.id === requestedGroup) ?? groups[0];
-
-  useEffect(() => {
-    if (!selectedGroup) return;
-    if (searchParams.get("group") === selectedGroup.id) return;
-
-    const params = new URLSearchParams(searchParams.toString());
-    params.set("group", selectedGroup.id);
-    router.replace(`${pathname}?${params.toString()}`, { scroll: false });
-  }, [pathname, router, searchParams, selectedGroup]);
-
+  const groups = useMemo(() => [
+    { id: "all", label: "All treatments", services: treatments },
+    ...getServiceGroups(treatments),
+  ], [treatments]);
+  const selectedGroup = groups.find(group => group.id === requestedGroup) ?? groups[0];
   const needle = query.trim().toLowerCase();
 
   const filtered = useMemo(
@@ -48,7 +46,7 @@ export function CategoryTreatments({ treatments }: CategoryTreatmentsProps) {
 
   const isSearching = needle.length > 0;
   const allVisible = isSearching ? filtered : selectedGroup?.services ?? [];
-  const isExpanded = selectedGroup ? expanded.has(selectedGroup.id) : false;
+  const isExpanded = selectedGroup.id === "all" || expanded.has(selectedGroup.id);
   const visible =
     !isSearching && !isExpanded
       ? allVisible.slice(0, COLLAPSED_LIMIT)
@@ -61,9 +59,11 @@ export function CategoryTreatments({ treatments }: CategoryTreatmentsProps) {
     selectedGroup.services.length > COLLAPSED_LIMIT;
 
   const selectGroup = (id: string) => {
-    const params = new URLSearchParams(searchParams.toString());
-    params.set("group", id);
-    router.replace(`${pathname}?${params.toString()}`, { scroll: false });
+    const url = new URL(location.href);
+    if (id === "all") url.searchParams.delete("group");
+    else url.searchParams.set("group", id);
+    history.replaceState(null, "", url);
+    window.dispatchEvent(new Event("treatment-filter"));
   };
 
   const showAll = () => {
@@ -112,7 +112,7 @@ export function CategoryTreatments({ treatments }: CategoryTreatmentsProps) {
       </div>
 
       <p className={styles.srOnly} aria-live="polite">
-        {allVisible.length} treatments shown
+        {visible.length} treatments shown
       </p>
 
       {allVisible.length === 0 ? (

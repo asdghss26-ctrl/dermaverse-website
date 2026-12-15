@@ -1,0 +1,168 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /appointments/{id} {
+      function doctor() {
+        return request.auth != null
+          && request.auth.uid == 'REPLACE_WITH_APPROVED_UID'
+          && request.auth.token.email_verified == true
+          && request.auth.token.email == 'REPLACE_WITH_APPROVED_EMAIL';
+      }
+
+      function validDay(day, slot) {
+        let local = day + duration.value(330, 'm');
+        let end = slot == 'Morning' ? 13 : slot == 'Evening' ? 17 : 20;
+        return day is timestamp && local == local.date() && local.dayOfWeek() != 7
+          && slot in ['Morning', 'Evening', 'Night']
+          && day + duration.value(end, 'h') > request.time;
+      }
+
+      // Match the API and manual form. The emulator suite checks for catalogue drift.
+      function validConcern(value) {
+        return value in [
+          'General Consultation',
+          'Acne Treatment',
+          'Acne Scar Management',
+          'Pigmentation and Melasma Treatment',
+          'Vitiligo Management',
+          'Psoriasis Management',
+          'Eczema and Atopic Dermatitis',
+          'Rosacea Management',
+          'Urticaria (Hives)',
+          'Fungal Skin Infections',
+          'Herpes Zoster Management',
+          'Warts and Skin Tags',
+          'Keloid Management',
+          'Dandruff and Scalp Disorders',
+          'Nail Abnormalities',
+          'Sun-Damaged Skin',
+          'Excessive Sweating (Hyperhidrosis)',
+          'Hidradenitis Suppurativa',
+          'Rashes and Inflammatory Skin Conditions',
+          'Non-Healing Ulcers',
+          'Paediatric Dermatology',
+          'Chemical Peels',
+          'Hydrafacial',
+          'Microdermabrasion',
+          'Dermaplaning',
+          'Skin Analysis',
+          'Electroporation',
+          'Iontophoresis',
+          'Skin Rejuvenation Treatments',
+          'Excimer Light Therapy',
+          'Microneedling / Dermapen',
+          'Subcision for Selected Acne Scars',
+          'TCA CROSS for Suitable Acne Scars',
+          'Scar Reduction Procedures',
+          'PRP for Acne Scars',
+          'Skin Resurfacing Procedures',
+          'Botox',
+          'Mesobotox',
+          'Dermal Fillers',
+          'Skin Boosters',
+          'Lip Rejuvenation',
+          'Under-Eye Rejuvenation',
+          'Non-Surgical Lifting and Skin Tightening',
+          'Facial Mesotherapy',
+          'PRP for Skin Rejuvenation',
+          'Exosome-Based Treatments',
+          'Electrosurgery and Electrocautery',
+          'Micropigmentation',
+          'Ear Piercing',
+          'Nose Piercing',
+          'Hair and Scalp Analysis',
+          'Hair Loss Evaluation and Management',
+          'Hair Regrowth Treatments',
+          'Hair Loss and Alopecia Areata',
+          'PRP / Growth Factor Concentrate (GFC) for Hair',
+          'Hair Mesotherapy',
+          'Dermaroller for Hair',
+          'Thermolysis',
+          'Laser Hair Reduction',
+          'Laser Toning',
+          'Fractional CO₂ Laser',
+          'Q-Switched Laser Treatments',
+          'Tattoo Removal',
+          'Laser Treatments for Selected Skin Lesions'
+        ];
+      }
+
+      function requestFields(d) {
+        return d.patientName is string && d.patientName.size() <= 120
+          && d.patientName.trim().size() > 0
+          && !d.patientName.matches('(?s).*[\\p{Cc}\\p{Zl}\\p{Zp}].*')
+          && d.phone is string && d.phone.matches('[0-9]{10}')
+          && d.concern is string && validConcern(d.concern)
+          && d.get('message', '') is string && d.get('message', '').size() <= 1000
+          && d.createdAt == request.time
+          && d.preferredTimeSlot == d.timeSlot
+          && validDay(d.preferredDate, d.preferredTimeSlot);
+      }
+
+      // Existing requests may only have timeSlot. Never infer a slot from a date or timestamp.
+      function requestedSlot(d) {
+        let preferred = d.get('preferredTimeSlot', null);
+        let raw = preferred == null ? d.get('timeSlot', '') : preferred;
+        let label = raw.lower().trim().replace('[.]', '');
+        let time = label.replace('\\s', '');
+        return label.matches('^slot\\s*1([-:–\\s\\(].*)?') ? 'Morning'
+          : label.matches('^slot\\s*2([-:–\\s\\(].*)?') ? 'Evening'
+          : label.matches('^slot\\s*3([-:–\\s\\(].*)?') ? 'Night'
+          : label.matches('morning\\b.*') || time.matches('10(:00)?am((to|[-–]).*)?') ? 'Morning'
+          : label.matches('afternoon\\b.*') || time.matches('2(:00)?pm((to|[-–]).*)?') ? 'Evening'
+          : label.matches('night\\b.*') || time.matches('[58](:00)?pm((to|[-–]).*)?') ? 'Night'
+          : label.matches('evening\\b.*')
+            ? (time.matches('.*5(:00)?pm.*8(:00)?pm.*') ? 'Night' : 'Evening')
+            : '';
+      }
+
+      function scheduled(d) {
+        return d.status == 'Accepted'
+          ? d.scheduledDate == d.preferredDate
+            && d.scheduledTimeSlot == requestedSlot(d)
+            && validDay(d.scheduledDate, d.scheduledTimeSlot)
+          : d.status in ['Pending', 'Rejected']
+            && d.scheduledDate == null && d.scheduledTimeSlot == null;
+      }
+
+      function validCreate(d) {
+        let fields = ['patientName', 'phone', 'concern', 'message', 'preferredDate',
+          'preferredTimeSlot', 'timeSlot', 'createdAt', 'status'];
+        return requestFields(d) && (request.auth == null
+          ? d.keys().hasOnly(fields) && d.status == 'Pending'
+          : doctor() && d.keys().hasOnly(fields.concat([
+              'manual', 'revision', 'updatedAt', 'scheduledDate', 'scheduledTimeSlot']))
+            && d.manual == true && d.status in ['Pending', 'Accepted']
+            && d.revision is int && d.revision == 1 && d.updatedAt == request.time
+            && scheduled(d));
+      }
+
+      function validTransition(before, after) {
+        let keys = after.diff(before).affectedKeys();
+        let active = ['Pending', 'Accepted', 'Rejected'];
+        let archiveOnly = keys.hasOnly(['updatedAt', 'revision', 'status', 'previousStatus']);
+        return (after.status == 'Archived' && archiveOnly
+            && before.status in active && after.previousStatus == before.status)
+          || (before.status == 'Archived' && archiveOnly
+            && after.status in active && after.status == before.previousStatus && after.previousStatus == null)
+          || (before.status in active && after.status in ['Accepted', 'Rejected']
+            && keys.hasOnly(['updatedAt', 'revision', 'status', 'scheduledDate', 'scheduledTimeSlot'])
+            && scheduled(after));
+      }
+
+      function validChange(before, after) {
+        return after.updatedAt == request.time && after.status != before.status
+          && after.revision is int && after.revision == before.get('revision', 0) + 1
+          && validTransition(before, after);
+      }
+
+      // Both the booking endpoint and the manual dialog generate UUIDs. Legacy IDs remain readable.
+      allow create: if id.matches('[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}')
+        && validCreate(request.resource.data);
+      allow read: if doctor();
+      allow update: if doctor() && validChange(resource.data, request.resource.data);
+      allow delete: if false;
+    }
+  }
+}

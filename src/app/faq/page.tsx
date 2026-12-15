@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/metadata";
 import { clinic } from "@/data/clinic";
 import { faqs } from "@/data/faqs";
 import { Section } from "@/components/ui/Section";
@@ -6,18 +6,7 @@ import { FAQAccordion } from "@/components/ui/FAQAccordion";
 import { Button } from "@/components/ui/Button";
 import { MessageCircle } from "lucide-react";
 
-export const metadata: Metadata = {
-  title: "Frequently Asked Questions",
-  description: `Common questions about visiting ${clinic.fullName} in Adyar, Chennai: appointments, parking, what to expect and more.`,
-  openGraph: {
-    title: `Frequently Asked Questions | ${clinic.fullName}`,
-    description: `Common questions about visiting ${clinic.fullName} in Adyar, Chennai: appointments, parking, what to expect and more.`,
-    url: "/faq",
-    siteName: clinic.fullName,
-    locale: "en_IN",
-    type: "website",
-  },
-};
+export const metadata = pageMetadata("/faq", "Frequently asked questions", `Common questions about visiting ${clinic.fullName} in Adyar, Chennai: appointments, parking, what to expect and more.`);
 
 export default function FAQPage() {
   return (

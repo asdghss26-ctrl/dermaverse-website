@@ -1,4 +1,5 @@
-import type { Metadata } from "next";
+import { PhysicianJsonLd } from "@/components/seo/JsonLd";
+import { pageMetadata } from "@/lib/metadata";
 import Image from "next/image";
 import { clinic } from "@/data/clinic";
 import { Section } from "@/components/ui/Section";
@@ -12,26 +13,12 @@ const experiencePhrase = clinic.doctor.experience
 
 const aboutDescription = `Meet ${clinic.doctor.name}, Adyar dermatologist${experiencePhrase} offering clinical dermatology, aesthetic procedures and laser treatments in Adyar, Chennai.`;
 
-export const metadata: Metadata = {
-  title: "Dr. Jansi Priyadharshini A — Adyar Dermatologist",
-  description: aboutDescription,
-  alternates: {
-    canonical: "/about",
-  },
-  openGraph: {
-    title: `Dr. Jansi Priyadharshini A — Adyar Dermatologist | ${clinic.fullName}`,
-    description: aboutDescription,
-    url: "/about",
-    siteName: clinic.fullName,
-    locale: "en_IN",
-    type: "website",
-  },
-};
+export const metadata = pageMetadata("/about", "About Dr. Jansi Priyadharshini A", aboutDescription);
 
 export default function AboutPage() {
   return (
     <>
-      {/* Doctor profile */}
+      <PhysicianJsonLd />
       <Section
         background="cream"
         className="pt-8 pb-10 md:pt-16 md:pb-14"

@@ -56,11 +56,20 @@ export function TreatmentCarousel({ count, children }: TreatmentCarouselProps) {
     };
 
     updateActive();
-    track.addEventListener("scroll", updateActive, { passive: true });
+    let frame = 0;
+    const scheduleUpdate = () => {
+      if (frame) return;
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        updateActive();
+      });
+    };
+    track.addEventListener("scroll", scheduleUpdate, { passive: true });
     window.addEventListener("resize", updateActive);
 
     return () => {
-      track.removeEventListener("scroll", updateActive);
+      cancelAnimationFrame(frame);
+      track.removeEventListener("scroll", scheduleUpdate);
       window.removeEventListener("resize", updateActive);
     };
   }, [count]);

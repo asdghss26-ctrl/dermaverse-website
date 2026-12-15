@@ -1,26 +1,11 @@
-import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/metadata";
 import Image from "next/image";
 import Link from "next/link";
 import { clinic } from "@/data/clinic";
 import { services } from "@/data/services";
-import { PhysicianJsonLd, LocalBusinessJsonLd } from "@/components/seo/JsonLd";
+import { WebsiteJsonLd, PhysicianJsonLd, LocalBusinessJsonLd } from "@/components/seo/JsonLd";
 
-export const metadata: Metadata = {
-  title: `Adyar Dermatologist | ${clinic.fullName}`,
-  description: `Consult ${clinic.doctor.name}, trusted Adyar dermatologist in Chennai for clinical dermatology, paediatric skin care, hair loss, and laser treatments.`,
-  alternates: {
-    canonical: "/",
-  },
-  openGraph: {
-    title: `Adyar Dermatologist | ${clinic.fullName}`,
-    description: `Consult ${clinic.doctor.name}, trusted Adyar dermatologist in Chennai for clinical dermatology, paediatric skin care, hair loss, and laser treatments.`,
-    url: "/",
-    siteName: clinic.fullName,
-    locale: "en_IN",
-    type: "website",
-    images: [{ url: "/images/og-image.jpg", width: 1200, height: 630, alt: clinic.fullName }],
-  },
-};
+export const metadata = pageMetadata("/", "Dermatologist in Adyar, Chennai", `Consult ${clinic.doctor.name} in Adyar, Chennai for clinical dermatology, paediatric skin care, hair loss and laser treatments.`);
 import { reviews } from "@/data/reviews";
 import { faqs } from "@/data/faqs";
 import { Section } from "@/components/ui/Section";
@@ -94,6 +79,7 @@ const trustItems: TrustItem[] = [
 export default function HomePage() {
   return (
     <>
+      <WebsiteJsonLd />
       <PhysicianJsonLd />
       <LocalBusinessJsonLd />
 

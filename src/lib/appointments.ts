@@ -1,174 +1,271 @@
 import {
+  Timestamp,
   collection,
   doc,
-  addDoc,
-  getDocs,
-  updateDoc,
-  deleteDoc,
+  documentId,
+  getCountFromServer,
+  getDocFromServer,
+  getDocsFromServer,
+  limit,
   onSnapshot,
+  orderBy,
+  query,
+  runTransaction,
   serverTimestamp,
-  type Unsubscribe,
+  startAfter,
+  where,
+  type DocumentData,
+  type QueryDocumentSnapshot,
+  type QuerySnapshot,
 } from "firebase/firestore";
-import { db, isFirebaseConfigured } from "./firebase";
-import { Appointment } from "@/data/appointments";
+import { adminClient } from "./firebase";
+import type { Appointment } from "@/data/appointments";
+import {
+  clinicDate,
+  midnight,
+  normalizeTimeSlot,
+  requestError,
+  requestedSchedule,
+  nationalPhone,
+  validName,
+  verifyRevision,
+  type RequestFields,
+  type Status,
+} from "./schedule";
 
-const APPOINTMENTS_COLLECTION = "appointments";
-
-export function normalizeTimeSlot(raw: unknown): "Morning" | "Evening" | "Night" {
-  if (typeof raw !== "string") return "Morning";
-  const s = raw.toLowerCase();
-  if (s.includes("slot 1") || s.includes("morning") || s.includes("10")) return "Morning";
-  if (s.includes("slot 2") || s.includes("afternoon") || s.includes("2pm") || (s.includes("evening") && !s.includes("8") && !s.includes("5pm"))) return "Evening";
-  if (s.includes("slot 3") || s.includes("night") || s.includes("8pm") || s.includes("5pm")) return "Night";
-  if (s === "evening") return "Evening";
-  if (s === "night") return "Night";
-  return "Morning";
+export type PageCursor = QueryDocumentSnapshot | null;
+export type Filter = "All" | Status | "Archived" | "Directory";
+export const pageSize = 30;
+const records = () => collection(adminClient().db, "appointments");
+const asString = (s: unknown) => (typeof s === "string" ? s : "");
+function asDay(value: unknown) {
+  if (!(value instanceof Timestamp)) return undefined;
+  const day = clinicDate(value.toDate());
+  return value.isEqual(Timestamp.fromDate(midnight(day))) ? day : undefined;
 }
 
-/**
- * Creates a new appointment request in Cloud Firestore.
- */
-export async function createAppointment(
-  data: Omit<Appointment, "id">
-): Promise<string> {
-  const newAppointmentData = {
-    patientName: data.patientName.trim(),
-    phone: data.phone.trim(),
-    concern: data.concern,
-    timeSlot: data.timeSlot,
-    ...(data.message ? { message: data.message.trim() } : {}),
-    status: data.status || "Pending",
-    createdAt: serverTimestamp(),
+const asMillis = (v: DocumentData) => (typeof v?.toMillis === "function" ? v.toMillis() : undefined);
+
+function readRecord(id: string, data: DocumentData): Appointment {
+  const preferredTimeSlot = normalizeTimeSlot(data.preferredTimeSlot ?? data.timeSlot);
+  const scheduledTimeSlot = normalizeTimeSlot(data.scheduledTimeSlot);
+  const archived = data.status === "Archived";
+  const status = archived ? data.previousStatus : data.status;
+  return {
+    id,
+    archived,
+    preferredTimeSlot,
+    scheduledTimeSlot,
+    patientName: asString(data.patientName),
+    phone: asString(data.phone),
+    concern: asString(data.concern),
+    message: asString(data.message),
+    status: status === "Accepted" || status === "Rejected" ? status : "Pending",
+    preferredDate: asDay(data.preferredDate),
+    scheduledDate: asDay(data.scheduledDate),
+    timeSlot: status === "Accepted" ? (scheduledTimeSlot ?? preferredTimeSlot) : preferredTimeSlot,
+    createdAt: asMillis(data.createdAt),
+    updatedAt: asMillis(data.updatedAt),
+    revision: data.revision ?? 0,
   };
-
-  try {
-    const docRef = await addDoc(
-      collection(db, APPOINTMENTS_COLLECTION),
-      newAppointmentData
-    );
-    return docRef.id;
-  } catch (err) {
-    console.error("Firestore write failed:", err);
-    throw err;
-  }
 }
 
-/**
- * Fetches all appointments once from Cloud Firestore.
- */
-export async function getAppointments(): Promise<Appointment[]> {
-  try {
-    const snapshot = await getDocs(collection(db, APPOINTMENTS_COLLECTION));
-    const items: Appointment[] = snapshot.docs.map((docSnap) => {
-      const d = docSnap.data();
-      return {
-        id: docSnap.id,
-        patientName: d.patientName || "Anonymous",
-        phone: d.phone || "",
-        concern: d.concern || "General Consultation",
-        timeSlot: normalizeTimeSlot(d.timeSlot),
-        status: d.status || "Pending",
-        message: d.message || "",
-        createdAt: d.createdAt,
-      };
-    });
-
-    items.sort((a, b) => {
-      const tA = a.createdAt?.toMillis ? a.createdAt.toMillis() : (a.createdAt?.seconds ? a.createdAt.seconds * 1000 : 0);
-      const tB = b.createdAt?.toMillis ? b.createdAt.toMillis() : (b.createdAt?.seconds ? b.createdAt.seconds * 1000 : 0);
-      return tB - tA;
-    });
-
-    return items;
-  } catch (err) {
-    console.warn("Failed to fetch appointments:", err);
-    return [];
-  }
-}
-
-/**
- * Subscribes to real-time appointment updates from Cloud Firestore.
- * Returns an empty list when no appointments exist.
- */
-export function subscribeAppointments(
-  onUpdate: (appointments: Appointment[]) => void,
-  onError?: (err: Error) => void
-): Unsubscribe {
-  try {
-    const unsubscribe = onSnapshot(
-      collection(db, APPOINTMENTS_COLLECTION),
-      (snapshot) => {
-        if (snapshot.empty) {
-          onUpdate([]);
-          return;
-        }
-
-        const items: Appointment[] = snapshot.docs.map((docSnap) => {
-          const d = docSnap.data();
-          return {
-            id: docSnap.id,
-            patientName: d.patientName || "Anonymous",
-            phone: d.phone || "",
-            concern: d.concern || "General Consultation",
-            timeSlot: normalizeTimeSlot(d.timeSlot),
-            status: d.status || "Pending",
-            message: d.message || "",
-            createdAt: d.createdAt,
-          };
-        });
-
-        items.sort((a, b) => {
-          const tA = a.createdAt?.toMillis ? a.createdAt.toMillis() : (a.createdAt?.seconds ? a.createdAt.seconds * 1000 : 0);
-          const tB = b.createdAt?.toMillis ? b.createdAt.toMillis() : (b.createdAt?.seconds ? b.createdAt.seconds * 1000 : 0);
-          return tB - tA;
-        });
-
-        onUpdate(items);
-      },
-      (err) => {
-        console.warn("Firestore subscription error:", err);
-        if (onError) onError(err);
+export function watchPage(
+  filter: Filter,
+  cursor: PageCursor,
+  receive: (items: Appointment[], next: PageCursor) => void,
+  fail: (state: "offline" | "denied" | "failed") => void,
+) {
+  const base =
+    filter === "Directory"
+      ? query(records(), orderBy(documentId()))
+      : query(
+          records(),
+          filter === "All"
+            ? where("status", "in", ["Pending", "Accepted", "Rejected"])
+            : where("status", "==", filter),
+          orderBy("createdAt", "desc"),
+        );
+  const page = query(base, ...(cursor ? [startAfter(cursor)] : []), limit(pageSize + 1));
+  let serverSeen = false;
+  return onSnapshot(
+    page,
+    { includeMetadataChanges: true },
+    (snapshot) => {
+      if (snapshot.metadata.hasPendingWrites) return;
+      if (snapshot.metadata.fromCache) {
+        if (!navigator.onLine || serverSeen) fail("offline");
+        return;
       }
+      serverSeen = true;
+      receive(
+        snapshot.docs.slice(0, pageSize).map((d) => readRecord(d.id, d.data())),
+        snapshot.size > pageSize ? snapshot.docs[pageSize - 1] : null,
+      );
+    },
+    (e) => fail(e.code === "permission-denied" ? "denied" : "failed"),
+  );
+}
+
+export function watchIncoming(receive: (id: string, created: number, manual: boolean) => void) {
+  return onSnapshot(
+    query(records(), orderBy("createdAt", "desc"), limit(1)),
+    { includeMetadataChanges: true },
+    (snap) => {
+      const latest = snap.docs[0];
+      if (snap.metadata.fromCache || snap.metadata.hasPendingWrites) return;
+      if (!latest) {
+        receive("", 0, false);
+        return;
+      }
+      const data = latest.data();
+      receive(latest.id, asMillis(data.createdAt) ?? 0, data.manual === true);
+    },
+    () => console.warn("Appointment alerts unavailable"),
+  );
+}
+
+export function watchChanges(refresh: () => void) {
+  return onSnapshot(
+    query(records(), orderBy("updatedAt", "desc"), limit(1)),
+    (snapshot) => {
+      if (!snapshot.metadata.hasPendingWrites) refresh();
+    },
+    () => console.warn("Appointment totals refresh unavailable"),
+  );
+}
+
+export async function appointmentCounts() {
+  const [pending, accepted, rejected] = await Promise.all(
+    ["Pending", "Accepted", "Rejected"].map(
+      async (value) =>
+        (await getCountFromServer(query(records(), where("status", "==", value)))).data().count,
+    ),
+  );
+  return { pending, accepted, rejected, total: pending + accepted + rejected };
+}
+
+export function watchDetails(id: string, receive: (a: Appointment | null) => void) {
+  return onSnapshot(
+    doc(records(), id),
+    { includeMetadataChanges: true },
+    (snap) => {
+      if (snap.metadata.hasPendingWrites) return;
+      receive(snap.exists() && !snap.metadata.fromCache ? readRecord(snap.id, snap.data()) : null);
+    },
+    () => receive(null),
+  );
+}
+
+// Explicit directory searches include documents that predate the createdAt field.
+export async function searchDirectory(text: string, filter: Filter, signal: AbortSignal) {
+  const hits: Appointment[] = [];
+  let cursor: PageCursor = null;
+  const needle = text.trim().toLowerCase();
+  do {
+    signal.throwIfAborted();
+    const batch: QuerySnapshot = await getDocsFromServer(
+      query(records(), orderBy(documentId()), ...(cursor ? [startAfter(cursor)] : []), limit(100)),
     );
-
-    return unsubscribe;
-  } catch (err) {
-    console.warn("Failed to subscribe to Firestore:", err);
-    if (onError && err instanceof Error) onError(err);
-    return () => {};
-  }
+    for (const d of batch.docs) {
+      const a = readRecord(d.id, d.data());
+      if (
+        filter !== "Directory" &&
+        (a.archived ? filter !== "Archived" : filter !== "All" && filter !== a.status)
+      )
+        continue;
+      if ([a.patientName, a.phone, a.concern].some((s) => s.toLowerCase().includes(needle))) hits.push(a);
+    }
+    cursor = batch.size === 100 ? batch.docs[99] : null;
+  } while (cursor);
+  return hits;
 }
 
-/**
- * Updates an appointment's status (Accepted, Rejected, Pending) in Cloud Firestore.
- */
-export async function updateAppointmentStatus(
+// Acceptance and resends use only the acknowledged revision, never cached card data.
+export async function readAccepted(id: string, revision: number) {
+  const { auth } = adminClient();
+  const uid = auth.currentUser?.uid;
+  if (!uid) throw new Error("Sign in required");
+  const snap = await getDocFromServer(doc(records(), id));
+  if (!snap.exists() || snap.metadata.hasPendingWrites || uid !== auth.currentUser?.uid)
+    throw new Error("Request unavailable");
+  const item = readRecord(id, snap.data());
+  verifyRevision(revision, item.revision);
+  if (item.status !== "Accepted" || item.archived) throw new Error("Appointment changed");
+  return item;
+}
+
+export type Change = Status | "Archive" | "Restore";
+export async function saveAppointment(
   id: string,
-  status: Appointment["status"]
-): Promise<void> {
-  if (!isFirebaseConfigured()) return;
+  action: Change,
+  existing: Appointment | null,
+  manual: RequestFields | null,
+) {
+  const { db, auth } = adminClient();
+  const uid = auth.currentUser?.uid;
+  if (!uid) throw new Error("Sign in required");
+  const ref = doc(db, "appointments", id);
+  await runTransaction(db, async (tx) => {
+    const snap = await tx.get(ref);
+    if (uid !== auth.currentUser?.uid || !!existing !== snap.exists())
+      throw new Error("Appointment changed");
+    const current = snap.data();
+    if (existing) {
+      verifyRevision(existing.revision, current?.revision ?? 0);
+      if ((existing.archived ? "Archived" : existing.status) !== current?.status)
+        throw new Error("Appointment changed");
+    }
+    if (
+      existing &&
+      (action === "Pending" ||
+        (existing.archived ? action !== "Restore" : action === "Restore") ||
+        (action === "Accepted" && existing.status === "Accepted"))
+    )
+      throw new Error("Invalid transition");
 
-  try {
-    const docRef = doc(db, APPOINTMENTS_COLLECTION, id);
-    await updateDoc(docRef, {
-      status,
-      updatedAt: serverTimestamp(),
-    });
-  } catch (err) {
-    console.warn("Failed to update Firestore doc:", err);
-  }
-}
-
-/**
- * Deletes an appointment from Cloud Firestore.
- */
-export async function deleteAppointment(id: string): Promise<void> {
-  if (!isFirebaseConfigured()) return;
-
-  try {
-    const docRef = doc(db, APPOINTMENTS_COLLECTION, id);
-    await deleteDoc(docRef);
-  } catch (err) {
-    console.warn("Failed to delete Firestore doc:", err);
-  }
+    // Re-read preferences on every transaction retry. A changed request needs a fresh review.
+    const request = current ? readRecord(id, current) : manual;
+    if (
+      !request ||
+      (existing &&
+        (request.preferredDate !== existing.preferredDate ||
+          request.preferredTimeSlot !== existing.preferredTimeSlot ||
+          request.patientName !== existing.patientName ||
+          request.phone !== existing.phone))
+    )
+      throw new Error("Appointment changed");
+    const schedule = action === "Accepted" ? requestedSchedule(request) : null;
+    if (
+      action === "Accepted" &&
+      (!schedule || !nationalPhone(request.phone) || !validName(request.patientName))
+    )
+      throw new Error("Review request");
+    const common = { revision: (existing?.revision ?? 0) + 1, updatedAt: serverTimestamp() };
+    const change =
+      action === "Archive"
+        ? { status: "Archived", previousStatus: existing?.status }
+        : action === "Restore"
+          ? { status: existing?.status, previousStatus: null }
+          : {
+              status: action,
+              scheduledDate: schedule ? midnight(schedule.scheduledDate) : null,
+              scheduledTimeSlot: schedule?.scheduledTimeSlot ?? null,
+            };
+    if (existing) tx.update(ref, { ...common, ...change });
+    else {
+      if (!manual || requestError(manual) || action === "Archive" || action === "Restore")
+        throw new Error("Invalid request");
+      tx.set(ref, {
+        ...manual,
+        preferredDate: midnight(manual.preferredDate),
+        phone: nationalPhone(manual.phone),
+        ...common,
+        ...change,
+        manual: true,
+        timeSlot: manual.preferredTimeSlot,
+        createdAt: serverTimestamp(),
+      });
+    }
+  });
 }

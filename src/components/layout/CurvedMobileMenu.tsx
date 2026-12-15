@@ -102,7 +102,7 @@ export function CurvedMobileMenu({ isOpen, onClose, triggerRef }: CurvedMobileMe
     };
 
     const onResize = () => {
-      if (window.innerWidth >= 768) onClose();
+      if (window.innerWidth >= 1024) onClose();
     };
 
     document.addEventListener("keydown", onKeyDown);
@@ -131,7 +131,7 @@ export function CurvedMobileMenu({ isOpen, onClose, triggerRef }: CurvedMobileMe
   }, [isOpen, onClose, triggerRef]);
 
   useEffect(() => {
-    if (isOpen && window.innerWidth >= 768) {
+    if (isOpen && window.innerWidth >= 1024) {
       onClose();
     }
   }, [isOpen, onClose]);
@@ -143,7 +143,7 @@ export function CurvedMobileMenu({ isOpen, onClose, triggerRef }: CurvedMobileMe
       {isOpen && (
         <>
           <motion.div
-            className="fixed inset-0 z-[60] bg-forest/40 md:hidden"
+            className="fixed inset-0 z-[60] bg-forest/40 lg:hidden"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -154,7 +154,7 @@ export function CurvedMobileMenu({ isOpen, onClose, triggerRef }: CurvedMobileMe
           <motion.div
             ref={panelRef}
             id="mobile-menu"
-            className="fixed right-0 top-0 z-[70] h-[100dvh] w-full bg-cream md:hidden"
+            className="fixed right-0 top-0 z-[70] h-[100dvh] w-full bg-cream lg:hidden"
             role="dialog"
             aria-modal="true"
             aria-label="Menu"

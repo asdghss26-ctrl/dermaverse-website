@@ -1,5 +1,11 @@
 {
   "firestore": {
-    "rules": "firestore.rules"
+    "rules": "firestore.rules",
+    "indexes": "firestore.indexes.json",
+    "predeploy": ["node scripts/check-firestore-release.mjs"]
+  },
+  "emulators": {
+    "firestore": { "host": "127.0.0.1", "port": 8188 },
+    "ui": { "enabled": false }
   }
 }

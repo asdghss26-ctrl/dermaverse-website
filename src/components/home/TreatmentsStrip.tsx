@@ -36,8 +36,6 @@ const treatments = [
 ] as const;
 
 export function TreatmentsStrip() {
-  const loopItems = [...treatments, ...treatments];
-
   return (
     <nav
       aria-label="Popular treatments"
@@ -45,18 +43,18 @@ export function TreatmentsStrip() {
     >
       <div className="md:hidden">
         <div
-          className="treatment-marquee group/marquee relative w-full overflow-hidden"
+          className="relative w-full overflow-x-auto snap-x"
           role="region"
           aria-label="Treatment category selector"
         >
-          <div className="treatment-marquee__track flex w-max items-center gap-3 px-4 py-3.5">
-            {loopItems.map((treatment, index) => {
+          <div className="flex w-max items-center gap-3 px-4 py-3.5">
+            {treatments.map((treatment, index) => {
               const Icon = treatment.icon;
 
               return (
                 <div
                   key={`${treatment.title}-${index}`}
-                  className="shrink-0"
+                  className="shrink-0 snap-center"
                 >
                   <Link
                     href={treatment.href}

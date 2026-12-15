@@ -366,7 +366,7 @@ All public website content is **hardcoded in TypeScript files under `src/data/`*
 - **Layout Isolation:** `PublicShell.tsx` detects `pathname.startsWith("/admin")` and omits public header/footer/mobile bar. Outer container uses `data-admin-shell` (`globals.css:L577`).
 - **Authentication Flow:**
   1. `onAuthStateChanged(auth, ...)` checks session on mount.
-  2. Unauthenticated users see `DoctorLoginView` (email pre-filled to `dermversewebsite1@gmail.com`, password required).
+  2. Unauthenticated users see `DoctorLoginView` (email pre-filled to `[doctor address redacted]`, password required).
   3. Submitting calls `primeAudioPipeline()` + `signInWithEmailAndPassword(auth, email.trim(), password)`.
   4. Sign Out button calls `signOut(auth)`.
   5. **Missing Auth Features:** No password reset UI, no user registration UI, no role/claims check beyond `request.auth != null`.
@@ -410,7 +410,7 @@ All local environment variables are stored in `.env.local` (gitignored via `.env
 - **Local Secrets File:** `g:\github\dermverse yukesh\.env.local` (all 7 `NEXT_PUBLIC_FIREBASE_*` keys are currently `<SET>`).
 - **Admin SDK / Service Account:** **None present** in the repository (all DB/Auth operations run via client-side Firebase JS SDK).
 - **Finding:** `src/lib/firebase.ts:L16-L24` contains hardcoded fallback Firebase config values. While these are public client-side Firebase Web identifiers (not Admin SDK private keys), hardcoded fallbacks should be removed in favour of strict env var validation to avoid accidentally hitting production from misconfigured environments.
-- **Finding:** `src/app/admin/page.tsx:L120` pre-fills the doctor login email (`dermversewebsite1@gmail.com`) in source code.
+- **Finding:** `src/app/admin/page.tsx:L120` pre-fills the doctor login email (`[doctor address redacted]`) in source code.
 
 ---
 
@@ -490,7 +490,7 @@ There are **no custom Next.js API routes** (`src/app/api/` does not exist). All 
 | **High** | Overly permissive Firestore read/update/delete rule | `firestore.rules:L13` (`allow read, update, delete: if request.auth != null;`) | Any authenticated Firebase user (not just Dr. Jansi) can read, alter, or delete all patient PII (`patientName`, `phone`, `concern`, `message`). **Fix:** Restrict via Firebase Custom Claims (`request.auth.token.admin == true`) or explicit UID/email allowlist. |
 | **Medium** | Public unauthenticated `create` lacks field allowlisting, length limits, and status enforcement | `firestore.rules:L8-L10` | Unauthenticated attackers can create spam documents with arbitrary extra fields or pre-set `status: "Accepted"`. **Fix:** Enforce `request.resource.data.keys().hasOnly([...])`, `status == "Pending"`, and string length bounds + enable Firebase App Check. |
 | **Medium** | Hardcoded Firebase fallback config in client bundle | `src/lib/firebase.ts:L16-L24` | Silently falls back to production Firebase project if env vars are missing. **Fix:** Remove hardcoded fallback literals and fail fast or guard cleanly when env vars are absent. |
-| **Low** | Pre-filled admin email in login form | `src/app/admin/page.tsx:L120` | Exposes clinic admin login email (`dermversewebsite1@gmail.com`) in public JS bundle. **Fix:** Initialize `email` state as `""`. |
+| **Low** | Pre-filled admin email in login form | `src/app/admin/page.tsx:L120` | Exposes clinic admin login email (`[doctor address redacted]`) in public JS bundle. **Fix:** Initialize `email` state as `""`. |
 | **Low** | `npm audit`: 12 dependency vulnerabilities (8 moderate, 4 high) | `npm audit` output | Transitive/package advisories in `@grpc/grpc-js` (`<=1.13.5` via `firebase`), `minimatch` (via `typescript-eslint`), and `next` (`16.4.2` — moderate advisories fixed in `16.4.6`). **Fix:** Review and test Next.js patch upgrade (`16.4.6`) & `npm audit fix` post-handover (do not auto-update during audit). |
 | **Informational** | Client-side only `/admin` route guard | `src/app/admin/page.tsx` | UI is hidden behind Firebase Auth state, while actual data protection relies on `firestore.rules`. Acceptable for SPA admin if Firestore rules are tightened. |
 

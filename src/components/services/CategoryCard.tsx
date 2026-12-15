@@ -20,7 +20,7 @@ export function CategoryCard({ category, count, priority = false }: CategoryCard
           src={category.image}
           alt=""
           fill
-          priority={priority}
+          preload={priority}
           sizes="(min-width: 768px) 384px, 100vw"
           className={styles.cardImage}
         />

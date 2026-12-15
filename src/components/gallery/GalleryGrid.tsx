@@ -10,6 +10,7 @@ import { ImagePlaceholder } from "@/components/ui/ImagePlaceholder";
 export function GalleryGrid({ items }: { items: GalleryItem[] }) {
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
   const reduceMotion = useReducedMotion();
+  const dialogRef = useRef<HTMLDivElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const openerRef = useRef<HTMLButtonElement | null>(null);
   const activeItem = activeIndex === null ? null : items[activeIndex];
@@ -38,9 +39,9 @@ export function GalleryGrid({ items }: { items: GalleryItem[] }) {
       if (event.key === "ArrowRight") step(1);
       if (event.key === "Tab") {
         const focusable = Array.from(
-          document.querySelectorAll<HTMLButtonElement>(
-            '[role="dialog"] button:not([disabled])'
-          )
+          dialogRef.current?.querySelectorAll<HTMLButtonElement>(
+            'button:not([disabled])'
+          ) ?? []
         );
         const current = focusable.indexOf(document.activeElement as HTMLButtonElement);
         const next = event.shiftKey
@@ -75,15 +76,15 @@ export function GalleryGrid({ items }: { items: GalleryItem[] }) {
                 setActiveIndex(index);
               }}
               className="block w-full cursor-zoom-in text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-deep-green"
-              aria-label={`Open image: ${item.caption}`}
             >
+              <span className="sr-only">Open image </span>
               <span className="relative block aspect-[4/3] w-full overflow-hidden bg-taupe">
                 {item.imageUrl ? (
                   <Image
                     src={item.imageUrl}
                     alt={item.alt}
                     fill
-                    priority={index === 0}
+                    preload={index === 0}
                     sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
                     className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03] motion-reduce:transform-none motion-reduce:transition-none"
                   />
@@ -108,6 +109,7 @@ export function GalleryGrid({ items }: { items: GalleryItem[] }) {
         {activeItem && (
           <motion.div
             className="fixed inset-0 z-[100] flex items-center justify-center bg-forest/95 p-4 md:p-8"
+            ref={dialogRef}
             role="dialog"
             aria-modal="true"
             aria-label={`${activeItem.caption} gallery image`}

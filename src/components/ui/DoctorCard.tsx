@@ -44,9 +44,9 @@ export function DoctorCard({
 
         <div className={cn(portraitUrl && !name.includes("placeholder") ? "mt-6" : "")}>
           <p className="eyebrow mb-3 text-sand-strong">{title}</p>
-          <h3 className="display-md uppercase text-brown text-[clamp(26px,8vw,30px)] leading-tight text-wrap-balance" style={{ textWrap: 'balance', whiteSpace: 'normal' }}>
+          <h2 className="display-md uppercase text-brown text-[clamp(26px,8vw,30px)] leading-tight text-wrap-balance" style={{ textWrap: 'balance', whiteSpace: 'normal' }}>
             {name.replace("PRIYADHARSHINI A", "PRIYADHARSHINI\u00A0A")}
-          </h3>
+          </h2>
           <div className="mt-4 space-y-1 text-sm text-brown">
             <p>{credentialLine}</p>
             {memberships && memberships.length > 0 && (
@@ -97,7 +97,7 @@ export function DoctorCard({
       <div className="flex flex-col md:col-span-7">
         <p className="eyebrow mb-4 text-sand-strong">{title}</p>
 
-        <h3 className="display-md uppercase text-brown">{name}</h3>
+        <h2 className="display-md uppercase text-brown">{name}</h2>
 
         <div className="mt-5 space-y-1 text-sm text-brown">
           <p>{credentialLine}</p>

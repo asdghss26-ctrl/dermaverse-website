@@ -12,6 +12,18 @@
 
 # testing
 /coverage
+/.firebase/
+/*-debug.log*
+/firebase-debug.*.log
+/test-results/
+/playwright-report/
+*.private.rules
+*.production.rules
+*.local.rules
+firebase.private.json
+firebase.local.json
+*.service-account.json
+*firebase-adminsdk*.json
 
 # next.js
 /.next/

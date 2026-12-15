@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { ArrowUpRight, Clock, Phone } from "lucide-react";
+import { ArrowUpRight, Clock, Phone, Pause, Play } from "lucide-react";
 import {
   useCallback,
   useEffect,
@@ -16,7 +16,7 @@ import { clinic } from "@/data/clinic";
 import type { HeroSlide } from "@/data/heroSlides";
 import { cn } from "@/lib/utils";
 
-const AUTOPLAY_MS = 3500;
+const AUTOPLAY_MS = 6000;
 const SWIPE_RESUME_MS = 6000;
 const MOBILE_MEDIA = "(max-width: 767px)";
 const FINE_POINTER_MEDIA = "(hover: hover) and (pointer: fine)";
@@ -123,12 +123,11 @@ function HeroSlideImage({
       src={src}
       alt={slide.image.alt}
       fill
-      sizes={isSplit ? "(min-width: 1024px) 55vw, 100vw" : "100vw"}
+      sizes={isSplit ? "(min-width: 768px) 55vw, 100vw" : "100vw"}
       quality={85}
       preload={index === 0}
-      loading={index === 0 ? "eager" : "lazy"}
       className={cn(
-        "object-cover transition-transform duration-[3500ms] ease-out motion-reduce:transition-none",
+        "object-cover transition-transform duration-[6000ms] ease-out motion-reduce:transition-none",
         isActive ? "scale-[1.04]" : "scale-100"
       )}
       style={{ objectPosition: slide.image.objectPosition ?? "center" }}
@@ -171,7 +170,9 @@ function HeroSlideImage({
 
 export function HeroSlider({ slides }: { slides: HeroSlide[] }) {
   const [activeIndex, setActiveIndex] = useState(0);
-  const userPaused = false;
+  const [userPaused, setUserPaused] = useState(false);
+  const [hovered, setHovered] = useState(false);
+  const [loaded, setLoaded] = useState(() => new Set([0]));
   const [focusPaused, setFocusPaused] = useState(false);
   const [swipePaused, setSwipePaused] = useState(false);
   const [isInView, setIsInView] = useState(true);
@@ -231,7 +232,7 @@ export function HeroSlider({ slides }: { slides: HeroSlide[] }) {
     const rootMargin = isMobile ? "-64px 0px -80px 0px" : "0px";
     const observer = new IntersectionObserver(
       ([entry]) => {
-        setIsInView(entry.isIntersecting);
+        setIsInView(entry.isIntersecting && entry.intersectionRatio >= threshold);
       },
       { threshold, rootMargin }
     );
@@ -293,11 +294,12 @@ export function HeroSlider({ slides }: { slides: HeroSlide[] }) {
     slides.length > 1 && !reduceMotion && !userPaused;
   const autoplayRunning =
     autoplayEnabled &&
-    !focusPaused &&
+    !hovered && !focusPaused &&
     !swipePaused &&
     isDocumentVisible &&
     isInView;
   const pauseReasonKey = [
+    hovered && "h",
     reduceMotion && "m",
     focusPaused && "f",
     swipePaused && "s",
@@ -341,11 +343,11 @@ export function HeroSlider({ slides }: { slides: HeroSlide[] }) {
   }, [advance, autoplayRunning, pauseReasonKey, setProgress]);
 
   const handlePointerEnter = (event: ReactPointerEvent<HTMLElement>) => {
-    if (!finePointer || event.pointerType !== "mouse") return;
+    if (finePointer && event.pointerType === "mouse") setHovered(true);
   };
 
   const handlePointerLeave = (event: ReactPointerEvent<HTMLElement>) => {
-    if (!finePointer || event.pointerType !== "mouse") return;
+    if (finePointer && event.pointerType === "mouse") setHovered(false);
   };
 
   const handlePointerDownCapture = () => {
@@ -358,6 +360,7 @@ export function HeroSlider({ slides }: { slides: HeroSlide[] }) {
     const fromKeyboard = target.matches(":focus-visible");
     const paused = !isPlayControl && fromKeyboard;
     setFocusPaused(paused);
+    if (paused) setUserPaused(true);
   };
 
   const handleBlurCapture = (event: FocusEvent<HTMLElement>) => {
@@ -446,6 +449,26 @@ export function HeroSlider({ slides }: { slides: HeroSlide[] }) {
     }
   };
 
+  useEffect(() => {
+    const id = window.setTimeout(() => {
+      setLoaded(previous => {
+        const next = (activeIndex + 1) % slides.length;
+        const images = new Set(previous).add(activeIndex);
+        if (autoplayRunning) images.add(next);
+        return images;
+      });
+    }, autoplayRunning ? 1800 : 0);
+    return () => window.clearTimeout(id);
+  }, [activeIndex, autoplayRunning, slides.length]);
+
+  const playback = !reduceMotion && slides.length > 1 && (
+    <button type="button" data-hero-play
+      className="flex size-11 shrink-0 items-center justify-center rounded-full text-cream"
+      aria-label={userPaused ? "Resume slideshow" : "Pause slideshow"}
+      onClick={() => setUserPaused(value => !value)}>
+      {userPaused ? <Play size={18} /> : <Pause size={18} />}
+    </button>
+  );
   const activeSlide = slides[activeIndex];
 
   if (!activeSlide) return null;
@@ -457,7 +480,7 @@ export function HeroSlider({ slides }: { slides: HeroSlide[] }) {
       aria-roledescription="carousel"
       aria-label="Dermverse highlights"
       tabIndex={0}
-      className="relative isolate h-[calc(100svh-var(--header-h))] min-h-[520px] max-h-[640px] w-full touch-pan-y overflow-hidden bg-forest md:h-[min(86vh,820px)] md:min-h-[560px] md:max-h-none"
+      className="relative isolate h-[calc(100svh-var(--header-h)-88px-env(safe-area-inset-bottom))] min-h-[460px] max-h-[640px] w-full touch-pan-y overflow-hidden bg-forest md:h-[min(86vh,820px)] md:min-h-[560px] md:max-h-none"
       data-hero-slider
       onPointerEnter={handlePointerEnter}
       onPointerLeave={handlePointerLeave}
@@ -483,7 +506,7 @@ export function HeroSlider({ slides }: { slides: HeroSlide[] }) {
                 isActive ? "opacity-100" : "opacity-0"
               )}
             >
-              <HeroSlideImage slide={slide} index={index} isActive={isActive} />
+              {(isActive || loaded.has(index)) && <HeroSlideImage slide={slide} index={index} isActive={isActive} />}
             </div>
           );
         })}
@@ -493,6 +516,7 @@ export function HeroSlider({ slides }: { slides: HeroSlide[] }) {
         <div className="relative h-full w-full">
           {slides.map((slide, index) => {
             const isActive = index === activeIndex;
+            const Heading = index === 0 ? "h1" : "h2";
 
             return (
               <div
@@ -518,14 +542,14 @@ export function HeroSlider({ slides }: { slides: HeroSlide[] }) {
                     </p>
                   </div>
 
-                  <h1 className="display-xl hero-headline text-cream max-w-[18ch]">
+                  <Heading className="display-xl hero-headline text-cream max-w-[18ch]">
                     <em className="block font-normal italic">
                       {slide.headlineItalic}
-                    </em>
+                    </em>{" "}
                     <span className="block">{slide.headlineUpright}</span>
-                  </h1>
+                  </Heading>
 
-                  <p className="mt-5 line-clamp-2 max-w-md text-base leading-relaxed text-cream md:mt-6 md:line-clamp-none md:text-lg">
+                  <p className="mt-5 max-w-md text-base leading-relaxed text-cream md:mt-6 md:text-lg">
                     {slide.caption}
                   </p>
 
@@ -571,6 +595,7 @@ export function HeroSlider({ slides }: { slides: HeroSlide[] }) {
       {/* Desktop controls (hidden on mobile) */}
       <div className="absolute inset-x-0 bottom-0 z-30 hidden md:block">
         <div className="site-container flex items-center gap-4 pb-5">
+          {playback}
           <div className="flex flex-1 gap-2">
             {slides.map((slide, index) => {
               const isActive = index === activeIndex;
@@ -611,6 +636,7 @@ export function HeroSlider({ slides }: { slides: HeroSlide[] }) {
       {/* Mobile controls (hidden on desktop) */}
       <div className="absolute inset-x-0 bottom-0 z-30 md:hidden">
         <div className="site-container flex items-center gap-2 pb-[calc(env(safe-area-inset-bottom)+12px)]">
+          {playback}
           <div className="flex flex-1 items-center">
             {slides.map((slide, index) => {
               const isActive = index === activeIndex;

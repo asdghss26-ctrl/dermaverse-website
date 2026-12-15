@@ -1,3 +1,5 @@
+import { slots } from "@/lib/schedule";
+
 /** clinic.ts: All clinic-wide content. Replace values when client confirms. */
 
 export const SITE_URL = "https://dermverseclinic.com";
@@ -58,11 +60,7 @@ export const clinic = {
   hours: "Mon to Sat, 10:00 AM – 8:00 PM | Sunday: Closed",
   openingHours: "10:00 AM – 8:00 PM",
   weeklyHoliday: "Sunday",
-  timeSlots: [
-    { id: "slot1", label: "Slot 1", time: "10:00 AM – 1:00 PM" },
-    { id: "slot2", label: "Slot 2", time: "2:00 PM – 5:00 PM" },
-    { id: "slot3", label: "Slot 3", time: "5:00 PM – 8:00 PM" },
-  ],
+  timeSlots: slots,
 
   google: {
     rating: 5.0,

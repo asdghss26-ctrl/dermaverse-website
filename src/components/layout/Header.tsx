@@ -31,7 +31,7 @@ export function Header() {
 
   useEffect(() => {
     const onResize = () => {
-      if (window.innerWidth >= 768 && mobileOpen) {
+      if (window.innerWidth >= 1024 && mobileOpen) {
         setMobileOpen(false);
       }
     };
@@ -76,19 +76,18 @@ export function Header() {
             scrolled ? "border-sand/70" : "border-transparent"
           )}
         >
-          <div className="mx-auto flex h-[var(--header-h)] w-[min(calc(100%-64px),1440px)] items-center justify-between py-0">
+          <div className="mx-auto flex h-[var(--header-h)] w-[calc(100%-32px)] md:w-[min(calc(100%-64px),1440px)] items-center justify-between py-0">
             {/* Wordmark */}
             <Link
               href="/"
               className="flex min-h-11 shrink-0 items-center gap-2.5 leading-none"
-              aria-label={`${clinic.fullName}, Home`}
             >
               <Image
                 src="/images/clinic-logo.png"
                 alt=""
                 width={548}
                 height={456}
-                priority
+                sizes="(min-width: 768px) 52px, 44px"
                 className="h-9 w-11 shrink-0 object-contain md:h-11 md:w-[3.25rem]"
               />
               <span className="flex flex-col justify-center">
@@ -110,6 +109,7 @@ export function Header() {
                 <Link
                   key={link.href}
                   href={link.href}
+                  aria-current={isLinkActive(link.href) ? "page" : undefined}
                   className={cn(
                     "relative font-heading text-base uppercase tracking-[0.01em] transition-colors duration-200",
                     "after:absolute after:-bottom-1.5 after:left-0 after:h-px after:w-full after:origin-left after:scale-x-0 after:bg-sand-strong after:transition-transform after:duration-300 hover:after:scale-x-100 focus-visible:after:scale-x-100 motion-reduce:after:transition-none",
@@ -141,7 +141,7 @@ export function Header() {
               ref={menuButtonRef}
               type="button"
               id="mobile-menu-button"
-              className="relative flex h-11 w-11 cursor-pointer items-center justify-center text-brown transition-colors duration-200 hover:text-sand-strong md:hidden"
+              className="relative flex h-11 w-11 cursor-pointer items-center justify-center text-brown transition-colors duration-200 hover:text-sand-strong lg:hidden"
               onClick={() => setMobileOpen(!mobileOpen)}
               aria-label={mobileOpen ? "Close menu" : "Open menu"}
               aria-expanded={mobileOpen}

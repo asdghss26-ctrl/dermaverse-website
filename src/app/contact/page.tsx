@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/metadata";
 import { clinic, directionsUrl } from "@/data/clinic";
 import { Section } from "@/components/ui/Section";
 import { Phone, MessageCircle, Car, Clock } from "lucide-react";
@@ -6,18 +6,7 @@ import { MapPinIcon } from "@/components/icons/LocationIcons";
 import Link from "next/link";
 import { LocalBusinessJsonLd } from "@/components/seo/JsonLd";
 
-export const metadata: Metadata = {
-  title: "Contact",
-  description: `Contact ${clinic.fullName} in Adyar, Chennai. Call, WhatsApp or visit us. Parking available.`,
-  openGraph: {
-    title: `Contact | ${clinic.fullName}`,
-    description: `Contact ${clinic.fullName} in Adyar, Chennai. Call, WhatsApp or visit us. Parking available.`,
-    url: "/contact",
-    siteName: clinic.fullName,
-    locale: "en_IN",
-    type: "website",
-  },
-};
+export const metadata = pageMetadata("/contact", "Contact and directions", `Contact ${clinic.fullName} in Adyar, Chennai. Call, WhatsApp or visit us. Parking available.`);
 
 export default function ContactPage() {
   return (

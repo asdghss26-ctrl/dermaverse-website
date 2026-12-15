@@ -144,13 +144,15 @@ h4.font-heading {
     letter-spacing: -0.03em;
   }
 
-  .text-sm {
+  .site-container { width: calc(100% - 32px); }
+
+  :where(main, footer) .text-sm {
     font-size: 1rem;
     line-height: 1.6;
   }
 
-  p.text-xs,
-  li.text-xs {
+  :where(main, footer) p.text-xs,
+  :where(main, footer) li.text-xs {
     font-size: 1rem;
     line-height: 1.55;
   }
@@ -386,44 +388,6 @@ h4.font-heading {
 }
 
 
-/* Treatment category infinite marquee */
-.treatment-marquee {
-  width: 100%;
-  max-width: 100vw;
-}
-
-.treatment-marquee__track {
-  animation: treatment-marquee 28s linear infinite;
-  will-change: transform;
-}
-
-.treatment-marquee:hover .treatment-marquee__track,
-.treatment-marquee:focus-within .treatment-marquee__track,
-.treatment-marquee:active .treatment-marquee__track {
-  animation-play-state: paused;
-}
-
-@keyframes treatment-marquee {
-  from {
-    transform: translateX(0);
-  }
-  to {
-    transform: translateX(-50%);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .treatment-marquee__track {
-    animation: none;
-    overflow-x: auto;
-    -ms-overflow-style: none;
-    scrollbar-width: none;
-  }
-  .treatment-marquee__track::-webkit-scrollbar {
-    display: none;
-  }
-}
-
 /* Fade in animation */
 @keyframes fade-in {
   from {
@@ -596,4 +560,30 @@ h4.font-heading {
 [data-admin-shell] {
   font-size: 14px;
   line-height: 1.5;
+}
+
+:where(main, footer) :is(h1, h2, h3, a, p),
+[data-admin-shell] { overflow-wrap: anywhere; }
+
+:where(main, footer) :is(input, textarea, select) {
+  min-width: 0;
+  max-width: 100%;
+}
+
+@media (pointer: coarse), (max-width: 767px) {
+  [data-admin-shell] :is(button, input, select, textarea) { min-height: 44px; }
+}
+[data-admin-shell] button { cursor: pointer; }
+[data-admin-shell] button:disabled { cursor: not-allowed; }
+[data-admin-shell] dialog { overscroll-behavior: contain; }
+[data-admin-shell] dialog::backdrop { background: rgb(15 23 42 / 46%); }
+
+:is(.bg-olive, .bg-forest, footer) :focus-visible {
+  outline: 2px solid var(--color-cream);
+  box-shadow: 0 0 0 2px var(--color-forest);
+}
+
+@media (max-width: 767px) {
+  :is(input, textarea, select) { font-size: 16px; }
+  html { scroll-padding-bottom: calc(88px + env(safe-area-inset-bottom)); }
 }

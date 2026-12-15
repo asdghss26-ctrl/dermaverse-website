@@ -53,7 +53,7 @@ export function InstagramReelsSection() {
       </div>
 
       <div
-        className="hide-scrollbar flex snap-x snap-mandatory gap-4 overflow-x-auto pb-2 md:grid md:grid-cols-4 md:gap-6 md:overflow-visible md:pb-0"
+        className="hide-scrollbar flex snap-x snap-mandatory gap-4 overflow-x-auto pb-2 md:grid md:grid-cols-2 lg:grid-cols-4 md:gap-6 md:overflow-visible md:pb-0"
         role="region"
         aria-label="Instagram Reels gallery"
       >
@@ -66,14 +66,13 @@ export function InstagramReelsSection() {
               href={reel.reelUrl}
               target="_blank"
               rel="noopener noreferrer"
-              aria-label={`Watch Instagram Reel: ${reel.title}`}
               className="relative block aspect-[9/16] w-full overflow-hidden border border-sand/60 bg-deep-green transition-colors duration-300 hover:border-taupe"
             >
               <Image
                 src={reel.coverImage}
                 alt={reel.alt}
                 fill
-                sizes="(min-width: 768px) 25vw, 72vw"
+                sizes="(min-width: 1024px) 25vw, (min-width: 768px) 50vw, 72vw"
                 className="object-cover transition-transform duration-700 ease-out group-hover:scale-105 motion-reduce:transform-none motion-reduce:transition-none"
               />
 

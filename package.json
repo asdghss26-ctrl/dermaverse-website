@@ -7,6 +7,7 @@
     "prebuild": "node scripts/check-hero-licenses.mjs",
     "build": "next build",
     "start": "next start",
+    "test": "node --test tests/schedule.test.mjs && firebase emulators:exec --only firestore --project demo-dermverse \"node tests/run-local.mjs\"",
     "lint": "eslint"
   },
   "dependencies": {
@@ -19,12 +20,15 @@
     "react-dom": "19.3.0"
   },
   "devDependencies": {
+    "@firebase/rules-unit-testing": "6.0.0",
     "@tailwindcss/turbopack": "^4",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "esbuild": "0.28.2",
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
+    "playwright-core": "1.66.0",
     "tailwindcss": "^4",
     "typescript": "^5"
   }

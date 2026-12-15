@@ -36,7 +36,6 @@ export function ArchCard({ name, title, className }: ArchCardProps) {
             src={portraitUrl}
             alt={`Portrait of ${name}`}
             fill
-            priority
             sizes="(min-width: 1024px) 33vw, 100vw"
             className="object-cover object-center"
             onError={() => setImageFailed(true)}

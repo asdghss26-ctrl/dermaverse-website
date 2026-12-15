@@ -23,6 +23,12 @@ Open [http://localhost:3000](http://localhost:3000).
 
 ## Checks
 
+Use [the Antigravity release handover](PRODUCTION_DEPLOYMENT_CHECKLIST.md) for prerequisites, Firebase configuration, coordinated cutover and rollback. The repository targets a demo project by default. The checked-in rules contain doctor placeholders and must stay free of account identifiers.
+
+`npm test` runs the full local suite, including the production-mode build, TypeScript, lint, booking API, Firestore emulator, browser flows and SEO. It generates a **demo** build. Run a separate build with the intended public configuration before release.
+
+For individual checks:
+
 ```bash
 npm run lint
 npx tsc --noEmit

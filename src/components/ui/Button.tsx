@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { cn } from "@/lib/utils";
 import { forwardRef, type ButtonHTMLAttributes, type AnchorHTMLAttributes } from "react";
 
@@ -45,7 +46,7 @@ const variantStyles: Record<ButtonVariant, string> = {
 const sizeStyles: Record<ButtonSize, string> = {
   sm: "px-5 py-2.5 text-[11px] min-h-[44px]",
   md: "px-7 py-3.5 text-[11px] min-h-[48px]",
-  lg: "px-9 py-4 text-xs min-h-[56px]",
+  lg: "px-5 sm:px-9 py-4 text-xs min-h-[56px]",
 };
 
 export const Button = forwardRef<
@@ -69,15 +70,16 @@ export const Button = forwardRef<
     "uppercase tracking-[0.14em] font-medium",
     "transition-all duration-300 ease-in-out",
     "disabled:opacity-50 disabled:cursor-not-allowed",
-    "cursor-pointer select-none whitespace-nowrap",
+    "cursor-pointer select-none max-w-full text-center",
     variantStyles[variant],
     sizeStyles[size],
     className
   );
 
   if (href && !disabled) {
+    const Anchor = href.startsWith("/") && !external ? Link : "a";
     return (
-      <a
+      <Anchor
         ref={ref as React.Ref<HTMLAnchorElement>}
         href={href}
         className={classes}
@@ -86,7 +88,7 @@ export const Button = forwardRef<
         {...(rest as AnchorHTMLAttributes<HTMLAnchorElement>)}
       >
         {children}
-      </a>
+      </Anchor>
     );
   }
 

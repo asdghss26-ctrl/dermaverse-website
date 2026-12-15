@@ -2,9 +2,7 @@
 
 import { useEffect, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
-import Lenis from "lenis";
 import { Header } from "./Header";
-import { Footer } from "./Footer";
 import { MobileBottomBar } from "./MobileBottomBar";
 import { MotionConfig } from "framer-motion";
 
@@ -14,31 +12,33 @@ import { MotionConfig } from "framer-motion";
  * Renders nothing when the current route starts with /admin,
  * so the admin dashboard gets a clean, isolated viewport.
  */
-export function PublicShell({ children }: { children: ReactNode }) {
+export function PublicShell({ children, footer }: { children: ReactNode; footer: ReactNode }) {
   const pathname = usePathname();
   const isAdmin = pathname.startsWith("/admin");
 
   useEffect(() => {
-    if (isAdmin || typeof window === "undefined") return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-
-    const lenis = new Lenis({
-      duration: 1.15,
-      smoothWheel: true,
-      syncTouch: false,
-    });
-
-    let rafId = 0;
-    const raf = (time: number) => {
-      lenis.raf(time);
-      rafId = requestAnimationFrame(raf);
+    if (isAdmin) return;
+    const media = matchMedia("(pointer: fine) and (prefers-reduced-motion: no-preference)");
+    let instance: import("lenis").default | undefined;
+    let generation = 0;
+    const sync = async () => {
+      const current = ++generation;
+      instance?.destroy();
+      instance = undefined;
+      if (!media.matches || document.hidden) return;
+      const lenis = await import("lenis").catch(() => null);
+      if (lenis && current === generation) {
+        instance = new lenis.default({ duration: 1.15, smoothWheel: true, autoRaf: true });
+      }
     };
-
-    rafId = requestAnimationFrame(raf);
-
+    void sync();
+    media.addEventListener("change", sync);
+    document.addEventListener("visibilitychange", sync);
     return () => {
-      cancelAnimationFrame(rafId);
-      lenis.destroy();
+      generation++;
+      instance?.destroy();
+      media.removeEventListener("change", sync);
+      document.removeEventListener("visibilitychange", sync);
     };
   }, [isAdmin]);
 
@@ -54,11 +54,11 @@ export function PublicShell({ children }: { children: ReactNode }) {
       <Header />
       <main
         id="main-content"
-        className="flex-1 overflow-x-clip pb-[calc(68px+env(safe-area-inset-bottom))] md:pb-0"
+        className="flex-1 overflow-x-clip min-w-0"
       >
         {children}
       </main>
-      <Footer />
+      {footer}
       <MobileBottomBar />
     </MotionConfig>
   );

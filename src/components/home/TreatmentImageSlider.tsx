@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -50,14 +50,15 @@ const slides: TreatmentSlide[] = [
   },
 ];
 
-const AUTOPLAY_MS = 5000;
 
 export function TreatmentImageSlider() {
   const [activeIndex, setActiveIndex] = useState(0);
-  const [isPaused, setIsPaused] = useState(false);
+  const [loaded, setLoaded] = useState(() => new Set([0]));
 
   const goToSlide = useCallback((index: number) => {
-    setActiveIndex((index + slides.length) % slides.length);
+    const next = (index + slides.length) % slides.length;
+    setLoaded(previous => new Set(previous).add(next));
+    setActiveIndex(next);
   }, []);
 
   const goToNext = useCallback(() => {
@@ -67,16 +68,6 @@ export function TreatmentImageSlider() {
   const goToPrev = useCallback(() => {
     goToSlide(activeIndex - 1);
   }, [activeIndex, goToSlide]);
-
-  useEffect(() => {
-    if (isPaused || slides.length <= 1) return;
-
-    const timer = setInterval(() => {
-      goToNext();
-    }, AUTOPLAY_MS);
-
-    return () => clearInterval(timer);
-  }, [goToNext, isPaused]);
 
   const activeSlide = slides[activeIndex];
 
@@ -89,27 +80,24 @@ export function TreatmentImageSlider() {
               <div
                 key={slide.number}
                 className={cn(
-                  "absolute inset-0 transition-opacity duration-700 ease-in-out",
+                  "absolute inset-0 transition-opacity duration-700 ease-in-out motion-reduce:transition-none",
                   index === activeIndex ? "opacity-100" : "opacity-0"
                 )}
                 aria-hidden={index !== activeIndex}
               >
-                <Image
+                {loaded.has(index) && <Image
                   src={slide.image}
                   alt={slide.alt}
                   fill
                   sizes="(min-width: 768px) 50vw, 100vw"
                   className="object-cover"
-                  priority={index === 0}
-                />
+                />}
               </div>
             ))}
 
             <button
               type="button"
               onClick={goToPrev}
-              onMouseEnter={() => setIsPaused(true)}
-              onMouseLeave={() => setIsPaused(false)}
               className="absolute left-3 top-1/2 -translate-y-1/2 flex h-11 w-11 items-center justify-center rounded-full bg-cream/90 text-brown transition-colors hover:bg-cream"
               aria-label="Previous treatment"
             >
@@ -118,8 +106,6 @@ export function TreatmentImageSlider() {
             <button
               type="button"
               onClick={goToNext}
-              onMouseEnter={() => setIsPaused(true)}
-              onMouseLeave={() => setIsPaused(false)}
               className="absolute right-3 top-1/2 -translate-y-1/2 flex h-11 w-11 items-center justify-center rounded-full bg-cream/90 text-brown transition-colors hover:bg-cream"
               aria-label="Next treatment"
             >
@@ -154,16 +140,14 @@ export function TreatmentImageSlider() {
                   type="button"
                   onClick={() => {
                     goToSlide(index);
-                    setIsPaused(true);
-                    setTimeout(() => setIsPaused(false), 2000);
                   }}
                   aria-label={`Go to slide ${index + 1}`}
                   aria-current={index === activeIndex ? "true" : undefined}
-                  className={cn(
-                    "h-2 rounded-full transition-all duration-300",
-                    index === activeIndex ? "w-8 bg-forest" : "w-2 bg-sand"
-                  )}
-                />
+                  className="grid size-11 place-items-center"
+                >
+                  <span className={cn("h-2 rounded-full transition-all duration-300 motion-reduce:transition-none",
+                    index === activeIndex ? "w-8 bg-forest" : "w-2 bg-sand")} />
+                </button>
               ))}
             </div>
           </div>
