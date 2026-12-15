@@ -25,7 +25,7 @@ import {
   midnight,
   normalizeTimeSlot,
   requestError,
-  requestedSchedule,
+  validRequestedSchedule,
   nationalPhone,
   validName,
   verifyRevision,
@@ -39,6 +39,7 @@ export const pageSize = 30;
 const records = () => collection(adminClient().db, "appointments");
 const asString = (s: unknown) => (typeof s === "string" ? s : "");
 function asDay(value: unknown) {
+  if (typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value)) return value;
   if (!(value instanceof Timestamp)) return undefined;
   const day = clinicDate(value.toDate());
   return value.isEqual(Timestamp.fromDate(midnight(day))) ? day : undefined;
@@ -181,8 +182,12 @@ export async function searchDirectory(text: string, filter: Filter, signal: Abor
   return hits;
 }
 
-// Acceptance and resends use only the acknowledged revision, never cached card data.
-export async function readAccepted(id: string, revision: number) {
+// Acceptance, rejections, and resends use only the acknowledged revision, never cached card data.
+export async function readDecision(
+  id: string,
+  revision: number,
+  expected: "Accepted" | "Rejected",
+) {
   const { auth } = adminClient();
   const uid = auth.currentUser?.uid;
   if (!uid) throw new Error("Sign in required");
@@ -191,8 +196,12 @@ export async function readAccepted(id: string, revision: number) {
     throw new Error("Request unavailable");
   const item = readRecord(id, snap.data());
   verifyRevision(revision, item.revision);
-  if (item.status !== "Accepted" || item.archived) throw new Error("Appointment changed");
+  if (item.status !== expected || item.archived) throw new Error("Appointment changed");
   return item;
+}
+
+export async function readAccepted(id: string, revision: number) {
+  return readDecision(id, revision, "Accepted");
 }
 
 export type Change = Status | "Archive" | "Restore";
@@ -218,9 +227,8 @@ export async function saveAppointment(
     }
     if (
       existing &&
-      (action === "Pending" ||
-        (existing.archived ? action !== "Restore" : action === "Restore") ||
-        (action === "Accepted" && existing.status === "Accepted"))
+      ((existing.archived ? action !== "Restore" : action === "Restore") ||
+        action === existing.status)
     )
       throw new Error("Invalid transition");
 
@@ -235,7 +243,7 @@ export async function saveAppointment(
           request.phone !== existing.phone))
     )
       throw new Error("Appointment changed");
-    const schedule = action === "Accepted" ? requestedSchedule(request) : null;
+    const schedule = action === "Accepted" ? validRequestedSchedule(request) : null;
     if (
       action === "Accepted" &&
       (!schedule || !nationalPhone(request.phone) || !validName(request.patientName))

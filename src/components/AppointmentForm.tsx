@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/Button";
+import { AppointmentDatePicker } from "@/components/AppointmentDatePicker";
 import { Send, CheckCircle2 } from "lucide-react";
 import {
   clinicDate,
@@ -25,7 +26,7 @@ export function AppointmentForm({ groups }: { groups: Groups }) {
   const pending = useRef(false);
   const requestId = useRef("");
   const success = useRef<HTMLHeadingElement>(null);
-  const dateInput = useRef<HTMLInputElement>(null);
+  const dateInput = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     const refresh = () => setMinDate(clinicDate());
@@ -173,18 +174,15 @@ export function AppointmentForm({ groups }: { groups: Groups }) {
           <label className={label} htmlFor="appointment-date">
             Preferred appointment date *
           </label>
-          <input
-            ref={dateInput}
-            className={input}
+          <AppointmentDatePicker
             id="appointment-date"
-            type="date"
-            name="preferredDate"
-            required
+            className={input}
             value={day}
-            min={minDate}
-            aria-describedby="appointment-hours appointment-error"
-            onChange={(e) => {
-              setDay(e.target.value);
+            minDate={minDate}
+            buttonRef={dateInput}
+            describedBy="appointment-hours appointment-error"
+            onChange={(nextDay) => {
+              setDay(nextDay);
               setError("");
             }}
           />
@@ -209,11 +207,11 @@ export function AppointmentForm({ groups }: { groups: Groups }) {
                     setError("");
                   }}
                 />
-                <span className="flex min-h-14 h-full flex-col justify-center border border-deep-green p-2 text-center text-sm transition-colors peer-checked:bg-forest peer-checked:text-cream peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-deep-green motion-safe:active:scale-[.98]">
+                <span className="flex min-h-14 h-full flex-col justify-center border border-deep-green px-1.5 py-2.5 text-center text-sm transition-colors peer-checked:bg-forest peer-checked:text-cream peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-deep-green motion-safe:active:scale-[.98]">
                   <strong>
                     {item.label} · {item.id}
                   </strong>
-                  {item.time}
+                  <span className="whitespace-nowrap text-[13px]">{item.time}</span>
                 </span>
               </label>
             ))}

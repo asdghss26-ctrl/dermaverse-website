@@ -11,8 +11,9 @@ import {
   clinicZone,
   confirmationFor,
   displayDate,
+  rejectionFor,
   requestError,
-  requestedSchedule,
+  validRequestedSchedule,
   nationalPhone,
   validName,
   slots,
@@ -117,14 +118,25 @@ export function AppointmentDialog({
   }, [id]);
 
   const stale = item && item.revision !== revision;
-  const message = item && ready && !stale && !busy && !error ? confirmationFor(item, now) : null;
+  const message =
+    item && ready && !stale && !busy && !error
+      ? item.status === "Rejected"
+        ? rejectionFor(item)
+        : confirmationFor(item)
+      : null;
+  const [draftState, setDraftState] = useState<{ key: string; text: string }>({
+    key: "",
+    text: "",
+  });
+  const draftKey = `${item?.id ?? ""}:${item?.status ?? ""}:${item?.revision ?? 0}:${message ?? ""}`;
+  const draft = draftState.key === draftKey ? draftState.text : (message ?? "");
   const review =
     item &&
     !item.archived &&
-    (!requestedSchedule(item, now) ||
+    (!validRequestedSchedule(item) ||
       !validName(item.patientName) ||
       !nationalPhone(item.phone) ||
-      (item.status === "Accepted" && !confirmationFor(item, now)));
+      (item.status === "Accepted" && !confirmationFor(item)));
 
   async function act(action: Change | "Resend", manual: RequestFields | null = null) {
     if (!ready || stale) return;
@@ -189,7 +201,9 @@ export function AppointmentDialog({
             id="appointment-title"
           >
             {showingMessage
-              ? "Appointment Confirmation Message"
+              ? item?.status === "Rejected"
+                ? "Appointment Rejection Message"
+                : "Appointment Confirmation Message"
               : item
                 ? "Appointment details"
                 : "Add New Appointment"}
@@ -325,13 +339,19 @@ export function AppointmentDialog({
             <>
               {message && (
                 <>
-                  <pre className="max-h-[45dvh] overflow-y-auto whitespace-pre-wrap rounded-md border border-slate-300 p-3 font-sans text-xs leading-relaxed text-slate-800 [overflow-wrap:anywhere]">
-                    {message}
-                  </pre>
+                  <label className="block text-xs font-medium text-slate-600">
+                    Edit message before sending on WhatsApp
+                    <textarea
+                      rows={10}
+                      value={draft}
+                      onChange={(e) => setDraftState({ key: draftKey, text: e.target.value })}
+                      className="mt-1.5 w-full rounded-md border border-slate-300 bg-white p-3 font-sans text-xs leading-relaxed text-slate-800 outline-none focus:border-teal-600 focus:ring-1 focus:ring-teal-600"
+                    />
+                  </label>
                   <p className={blocked ? "text-sm text-amber-900" : "sr-only"} role="status">
                     {blocked
-                      ? "WhatsApp did not open. Open it in this tab or copy the message."
-                      : "Check the recipient and draft in WhatsApp. Only you can send it."}
+                      ? "WhatsApp did not open in a new tab. Click Open WhatsApp or copy the message."
+                      : "Edit the message if needed, then send on WhatsApp."}
                   </p>
                   <div className="flex flex-wrap justify-end gap-2">
                     <button className={button} onClick={close}>
@@ -340,12 +360,12 @@ export function AppointmentDialog({
                     <button
                       className="inline-flex items-center justify-center gap-1.5 rounded-md border border-teal-200 bg-teal-50 px-3.5 py-2 text-xs font-semibold text-teal-800 hover:bg-teal-100"
                       onClick={async () => {
-                        if (!confirmationFor(item)) {
-                          setCopy("Check the appointment schedule.");
+                        if (!draft.trim()) {
+                          setCopy("Enter a message before copying.");
                           return;
                         }
                         try {
-                          await navigator.clipboard.writeText(message);
+                          await navigator.clipboard.writeText(draft);
                           setCopy("Message copied.");
                         } catch {
                           setCopy("Select the message above and copy it manually.");
@@ -354,23 +374,22 @@ export function AppointmentDialog({
                     >
                       <Copy size={16} className="inline" /> Copy message
                     </button>
-                    {nationalPhone(item.phone) &&
-                      (blocked ? (
-                        <button
-                          className={whatsapp}
-                          disabled={!online}
-                          onClick={() => {
-                            if (!openConversation(item, null, true))
-                              setCopy("Check the connection and schedule before trying again.");
-                          }}
-                        >
-                          <MessageCircle size={16} className="inline" /> Open WhatsApp
-                        </button>
-                      ) : (
-                        <button className={whatsapp} disabled={!online} onClick={() => act("Resend")}>
-                          <MessageCircle size={16} className="inline" /> Resend confirmation
-                        </button>
-                      ))}
+                    {nationalPhone(item.phone) && (
+                      <button
+                        className={whatsapp}
+                        disabled={!online || !draft.trim()}
+                        onClick={() => {
+                          const ok = openConversation(item, null, blocked, draft);
+                          if (!ok) {
+                            setBlocked(true);
+                            setCopy("WhatsApp did not open. Click Open WhatsApp or copy the message.");
+                          }
+                        }}
+                      >
+                        <MessageCircle size={16} className="inline" />{" "}
+                        {blocked ? "Open WhatsApp" : "Send on WhatsApp"}
+                      </button>
+                    )}
                   </div>
                   {copy && <p role="status">{copy}</p>}
                 </>
@@ -385,10 +404,17 @@ export function AppointmentDialog({
                   <summary className="cursor-pointer font-medium">Appointment details</summary>
                   <div className="mt-3 space-y-3">
                     <Details item={item} />
-                    <div className="flex gap-2">
-                      <button className={button} onClick={() => act("Rejected")}>
-                        Reject
-                      </button>
+                    <div className="flex flex-wrap gap-2">
+                      {item.status !== "Pending" && (
+                        <button className={button} onClick={() => act("Pending")}>
+                          Revert to Pending
+                        </button>
+                      )}
+                      {item.status !== "Rejected" && (
+                        <button className={button} onClick={() => act("Rejected")}>
+                          Reject
+                        </button>
+                      )}
                       <button className={button} onClick={() => setArchive(true)}>
                         Archive
                       </button>
@@ -404,6 +430,11 @@ export function AppointmentDialog({
                       onClick={() => act("Accepted")}
                     >
                       <Check size={14} /> Accept
+                    </button>
+                  )}
+                  {item.status !== "Pending" && (
+                    <button className={button} onClick={() => act("Pending")}>
+                      Revert to Pending
                     </button>
                   )}
                   {item.status !== "Rejected" && (

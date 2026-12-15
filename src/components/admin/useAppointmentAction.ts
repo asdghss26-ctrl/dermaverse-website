@@ -1,12 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import type { Appointment } from "@/data/appointments";
-import { readAccepted, saveAppointment, type Change } from "@/lib/appointments";
-import { requestedSchedule, type RequestFields } from "@/lib/schedule";
-import { openConversation, reserveTab } from "./whatsapp";
+import { readDecision, saveAppointment, type Change } from "@/lib/appointments";
+import { requestedSchedule, validRequestedSchedule, type RequestFields } from "@/lib/schedule";
 
 export function useAppointmentAction(saved: () => void) {
   const lock = useRef(false);
-  const pendingTab = useRef<Window | null>(null);
   const creating = useRef("");
   const active = useRef(true);
   const [error, setError] = useState("");
@@ -16,8 +14,6 @@ export function useAppointmentAction(saved: () => void) {
     active.current = true;
     return () => {
       active.current = false;
-      pendingTab.current?.close();
-      pendingTab.current = null;
     };
   }, []);
 
@@ -31,40 +27,46 @@ export function useAppointmentAction(saved: () => void) {
       setError("Reconnect and try again.");
       return;
     }
-    if (action === "Accepted" && !requestedSchedule(item ?? manual ?? {})) {
+    if (
+      action === "Accepted" &&
+      !(item ? validRequestedSchedule(item) : requestedSchedule(manual ?? {}))
+    ) {
       setError("The requested date or slot is unavailable. Review this request with the patient.");
       return;
     }
     const key = item?.id ?? (creating.current ||= crypto.randomUUID());
-    const handoff = action === "Accepted" || action === "Resend";
+    const decision =
+      action === "Accepted" || action === "Rejected"
+        ? action
+        : action === "Resend"
+          ? item?.status === "Rejected"
+            ? "Rejected"
+            : "Accepted"
+          : null;
     lock.current = true;
     setBusy(true);
     setError("");
     let acknowledged = false;
-    if (handoff) pendingTab.current = reserveTab();
     try {
       if (action !== "Resend") {
         await saveAppointment(key, action, item, manual);
         if (!active.current) return;
         acknowledged = true;
         saved();
-        if (!handoff) return { confirmed: null };
+        if (!decision) return { confirmed: null, blocked: false };
       }
+      if (!decision) return { confirmed: null, blocked: false };
       const revision = (item?.revision ?? 0) + (acknowledged ? 1 : 0);
-      const confirmed = await readAccepted(key, revision);
+      const confirmed = await readDecision(key, revision, decision);
       if (!active.current) return;
-      const opened = openConversation(confirmed, pendingTab.current);
-      if (opened) pendingTab.current = null;
-      return { confirmed, blocked: !opened };
+      return { confirmed, blocked: false };
     } catch {
       setError(
         acknowledged || action === "Resend"
-          ? "Could not verify the latest confirmation. Reopen this request before resending."
+          ? "Could not verify the latest update. Reopen this request before sending."
           : "Save could not be verified. Check the current record before retrying.",
       );
     } finally {
-      pendingTab.current?.close();
-      pendingTab.current = null;
       lock.current = false;
       setBusy(false);
     }

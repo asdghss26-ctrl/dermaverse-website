@@ -18,6 +18,12 @@ service cloud.firestore {
           && day + duration.value(end, 'h') > request.time;
       }
 
+      function validStoredDay(day, slot) {
+        return day is timestamp
+          && (day + duration.value(330, 'm')) == (day + duration.value(330, 'm')).date()
+          && slot in ['Morning', 'Evening', 'Night'];
+      }
+
       // Match the API and manual form. The emulator suite checks for catalogue drift.
       function validConcern(value) {
         return value in [
@@ -117,11 +123,13 @@ service cloud.firestore {
             : '';
       }
 
-      function scheduled(d) {
+      function scheduled(d, allowPast) {
         return d.status == 'Accepted'
           ? d.scheduledDate == d.preferredDate
             && d.scheduledTimeSlot == requestedSlot(d)
-            && validDay(d.scheduledDate, d.scheduledTimeSlot)
+            && (allowPast
+              ? validStoredDay(d.scheduledDate, d.scheduledTimeSlot)
+              : validDay(d.scheduledDate, d.scheduledTimeSlot))
           : d.status in ['Pending', 'Rejected']
             && d.scheduledDate == null && d.scheduledTimeSlot == null;
       }
@@ -135,7 +143,7 @@ service cloud.firestore {
               'manual', 'revision', 'updatedAt', 'scheduledDate', 'scheduledTimeSlot']))
             && d.manual == true && d.status in ['Pending', 'Accepted']
             && d.revision is int && d.revision == 1 && d.updatedAt == request.time
-            && scheduled(d));
+            && scheduled(d, false));
       }
 
       function validTransition(before, after) {
@@ -146,9 +154,9 @@ service cloud.firestore {
             && before.status in active && after.previousStatus == before.status)
           || (before.status == 'Archived' && archiveOnly
             && after.status in active && after.status == before.previousStatus && after.previousStatus == null)
-          || (before.status in active && after.status in ['Accepted', 'Rejected']
+          || (before.status in active && after.status in active
             && keys.hasOnly(['updatedAt', 'revision', 'status', 'scheduledDate', 'scheduledTimeSlot'])
-            && scheduled(after));
+            && scheduled(after, true));
       }
 
       function validChange(before, after) {

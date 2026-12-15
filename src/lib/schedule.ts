@@ -60,6 +60,19 @@ export function nationalPhone(value: string) {
 
 export type Preference = { preferredDate?: string; preferredTimeSlot?: TimeSlot | null };
 
+export function validRequestedSchedule(request: Preference): Schedule | null {
+  const { preferredDate, preferredTimeSlot } = request;
+  if (
+    !preferredDate ||
+    !/^\d{4}-\d{2}-\d{2}$/.test(preferredDate) ||
+    !Number.isFinite(+midnight(preferredDate)) ||
+    !preferredTimeSlot ||
+    !slots.some((s) => s.id === preferredTimeSlot)
+  )
+    return null;
+  return { scheduledDate: preferredDate, scheduledTimeSlot: preferredTimeSlot };
+}
+
 export function requestedSchedule(request: Preference, now = new Date()): Schedule | null {
   const { preferredDate, preferredTimeSlot } = request;
   if (!preferredDate || !preferredTimeSlot || scheduleError(preferredDate, preferredTimeSlot, now))
@@ -98,10 +111,9 @@ export function confirmationFor(
     scheduledTimeSlot?: TimeSlot | null;
     archived?: boolean;
   },
-  now = new Date(),
 ) {
   if (data.archived || data.status !== "Accepted" || !validName(data.patientName)) return null;
-  const requested = requestedSchedule(data, now);
+  const requested = validRequestedSchedule(data);
   const slot = slots.find((s) => s.id === data.scheduledTimeSlot);
   if (
     !requested ||
@@ -123,6 +135,33 @@ Kindly arrive 10 minutes before your scheduled appointment.
 
 We look forward to welcoming you.
 
+Team DERMVERSE`;
+}
+
+export function rejectionFor(data: {
+  patientName: string;
+  status: Status;
+  preferredDate?: string;
+  preferredTimeSlot?: TimeSlot | null;
+  concern?: string;
+  archived?: boolean;
+}) {
+  if (data.archived || data.status !== "Rejected" || !validName(data.patientName)) return null;
+  const slot = slots.find((s) => s.id === data.preferredTimeSlot);
+  const dateText = data.preferredDate ? displayDate(data.preferredDate) : "Not specified";
+  const slotText = slot ? slot.time : "Not specified";
+  return `Hello ${data.patientName.trim()},
+
+Greetings from DERMVERSE!
+
+Thank you for reaching out to us. Unfortunately, we are unable to accommodate your requested appointment${data.concern ? ` for ${data.concern}` : ""}.
+
+Requested Date: ${dateText}
+Requested Time: ${slotText}
+
+Please feel free to book another available slot or reply to this message so we can help you reschedule at your convenience.
+
+Warm regards,
 Team DERMVERSE`;
 }
 

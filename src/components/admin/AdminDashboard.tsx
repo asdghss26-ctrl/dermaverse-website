@@ -24,7 +24,7 @@ import {
   validName,
   nationalPhone,
   displayDate,
-  requestedSchedule,
+  validRequestedSchedule,
   confirmationFor,
   shouldNotify,
   slots,
@@ -585,13 +585,13 @@ const control =
 
 type RowActions = {
   review: (item: Appointment, archive?: boolean) => void;
-  decide: (item: Appointment, action: "Accepted" | "Rejected") => void;
+  decide: (item: Appointment, action: "Accepted" | "Rejected" | "Pending") => void;
   busy: boolean;
 };
 
 function needsReview(item: Appointment) {
   return (
-    !requestedSchedule(item) ||
+    !validRequestedSchedule(item) ||
     !validName(item.patientName) ||
     !nationalPhone(item.phone) ||
     (item.status === "Accepted" && !confirmationFor(item))
@@ -693,8 +693,9 @@ function Actions({
       <fieldset className="flex min-w-0 gap-2" disabled={actions.busy}>
         <button
           disabled={!canAccept}
+          title={!canAccept ? "Cannot accept: patient name, phone, date, or slot is incomplete." : undefined}
           onClick={() => actions.decide(item, "Accepted")}
-          className="flex-1 rounded-md py-1.5 text-xs font-semibold cursor-pointer transition-opacity hover:opacity-90 flex items-center justify-center gap-1 text-white shadow-xs disabled:opacity-50"
+          className="flex-1 rounded-md py-1.5 text-xs font-semibold cursor-pointer transition-opacity hover:opacity-90 flex items-center justify-center gap-1 text-white shadow-xs disabled:cursor-not-allowed disabled:opacity-50"
           style={{ backgroundColor: "#059669" }}
         >
           <CheckCircle2 className="h-3.5 w-3.5" />
@@ -742,10 +743,19 @@ function Actions({
         ) : (
           <button
             disabled={!canAccept}
-            className={cn(small, "bg-emerald-600 text-white hover:bg-emerald-700")}
+            title={!canAccept ? "Cannot accept: patient name, phone, date, or slot is incomplete." : undefined}
+            className={cn(small, "bg-emerald-600 text-white hover:bg-emerald-700 disabled:cursor-not-allowed")}
             onClick={() => actions.decide(item, "Accepted")}
           >
             Accept
+          </button>
+        )}
+        {item.status !== "Pending" && (
+          <button
+            className={cn(small, "border border-slate-300 bg-white text-slate-700 hover:bg-slate-50")}
+            onClick={() => actions.decide(item, "Pending")}
+          >
+            Revert
           </button>
         )}
         {item.status !== "Rejected" && (
